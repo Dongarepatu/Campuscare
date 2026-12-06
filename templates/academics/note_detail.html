@@ -1,0 +1,200 @@
+{% extends 'academics/base_academics.html' %}
+{% load static %}
+
+{% block academics_title %}{{ note.title }}{% endblock %}
+
+{% block academics_content %}
+<div class="container-fluid">
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{% url 'academics:notes_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i> Back to Notes
+        </a>
+    </div>
+
+    <!-- Note Details Card -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ note.title }}</h4>
+                        <span class="badge bg-{% if note.category == 'lecture' %}primary{% elif note.category == 'exam' %}danger{% elif note.category == 'assignment' %}warning{% elif note.category == 'tutorial' %}info{% else %}secondary{% endif %}">
+                            {{ note.get_category_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- File Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            {% if note.get_file_extension == '.pdf' %}
+                            <i class="fas fa-file-pdf fa-5x text-danger mb-3"></i>
+                            {% elif note.get_file_extension in '.doc,.docx' %}
+                            <i class="fas fa-file-word fa-5x text-primary mb-3"></i>
+                            {% elif note.get_file_extension in '.ppt,.pptx' %}
+                            <i class="fas fa-file-powerpoint fa-5x text-warning mb-3"></i>
+                            {% else %}
+                            <i class="fas fa-file-alt fa-5x text-secondary mb-3"></i>
+                            {% endif %}
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'academics:download_notes' note.id %}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-download me-2"></i> Download
+                                </a>
+                                {% if user.role in 'staff,admin' and user == note.uploaded_by or user.role == 'admin' %}
+                                <div class="btn-group">
+                                    <a href="#" class="btn btn-outline-secondary">Edit</a>
+                                    <a href="{% url 'academics:delete_note' note.id %}" class="btn btn-outline-danger">Delete</a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <h5>File Information</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">File Name:</th>
+                                    <td>{{ note.get_file_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>File Size:</th>
+                                    <td>{{ note.get_file_size }}</td>
+                                </tr>
+                                <tr>
+                                    <th>File Type:</th>
+                                    <td><span class="file-extension">{{ note.get_file_extension|upper }}</span></td>
+                                </tr>
+                                <tr>
+                                    <th>Downloads:</th>
+                                    <td>
+                                        <span class="badge bg-success">{{ note.downloads }}</span>
+                                        {% if has_downloaded %}
+                                        <span class="badge bg-info ms-2">You downloaded this</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    {% if note.description %}
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <div class="border rounded p-3 bg-light">
+                            {{ note.description|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Academic Info -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-book me-2"></i>Academic Details</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Subject:</th>
+                                            <td>
+                                                <span class="badge bg-primary">{{ note.subject.code }}</span>
+                                                {{ note.subject.name }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Semester:</th>
+                                            <td>{{ note.get_semester_display }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Academic Year:</th>
+                                            <td>{{ note.year }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-user me-2"></i>Upload Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Uploaded By:</th>
+                                            <td>{{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Upload Date:</th>
+                                            <td>{{ note.created_at|date:"F d, Y H:i" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Last Updated:</th>
+                                            <td>{{ note.updated_at|date:"F d, Y H:i" }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar - Related Notes -->
+        <div class="col-lg-4">
+            <!-- Related Notes -->
+            {% if related_notes %}
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-link me-2"></i>Related Notes</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for related in related_notes %}
+                        <a href="{% url 'academics:note_detail' related.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ related.title|truncatechars:40 }}</h6>
+                                <small>{{ related.get_category_display }}</small>
+                            </div>
+                            <p class="mb-1 small text-muted">
+                                {{ related.subject.code }} • S{{ related.semester }}
+                            </p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'academics:notes_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i> Browse All Notes
+                        </a>
+                        {% if user.role in 'staff,admin' %}
+                        <a href="{% url 'academics:upload_notes' %}" class="btn btn-outline-success">
+                            <i class="fas fa-upload me-2"></i> Upload New Note
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'academics:download_history' %}" class="btn btn-outline-info">
+                            <i class="fas fa-history me-2"></i> View Download History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Applications - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="bi bi-clipboard-data"></i> Admission Applications Management</h2>
+
+            <!-- Role-Based Alert -->
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-person-badge"></i>
+                <strong>Permissions:</strong>
+                {% if user_role == 'admin' %}
+                You have <span class="badge bg-danger">Admin</span> privileges. You can view, approve, reject, and update all applications.
+                {% elif user_role == 'staff' %}
+                You have <span class="badge bg-warning">Staff</span> privileges. You can view applications but cannot approve/reject them.
+                {% endif %}
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="text-primary">{{ stats.total }}</h3>
+                            <p class="mb-0 text-muted">Total Applications</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="text-secondary">{{ stats.pending }}</h3>
+                            <p class="mb-0 text-muted">Pending</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="text-warning">{{ stats.under_review }}</h3>
+                            <p class="mb-0 text-muted">Under Review</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="text-success">{{ stats.approved }}</h3>
+                            <p class="mb-0 text-muted">Approved</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="all" {% if not current_status or current_status == 'all' %}selected{% endif %}>All Status</option>
+                                <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="under_review" {% if current_status == 'under_review' %}selected{% endif %}>Under Review</option>
+                                <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                                <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Course</label>
+                            <select name="course" class="form-select">
+                                <option value="">All Courses</option>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}" {% if current_course == course.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ course.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Search</label>
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Name, Email, Phone, ID..." 
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Course</th>
+                                    <th>Marks</th>
+                                    <th>Status</th>
+                                    <th>Applied On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                <tr>
+                                    <td><strong>{{ app.id }}</strong></td>
+                                    <td>{{ app.student_name }}</td>
+                                    <td>{{ app.email }}</td>
+                                    <td>{{ app.phone }}</td>
+                                    <td>{{ app.course.name }}</td>
+                                    <td>{{ app.marks_obtained }}%</td>
+                                    <td>
+                                        <span class="badge {{ app.get_status_badge_class }}">
+                                            {{ app.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ app.application_date|date:"d M Y" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <!-- View button - Available for both staff and admin -->
+                                            <a href="{% url 'admissions:application_detail' app.pk %}" 
+                                               class="btn btn-sm btn-primary"
+                                               title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Admin-only action buttons -->
+                                            {% if user_role == 'admin' and app.status == 'pending' %}
+                                            <a href="{% url 'admissions:quick_approve' app.pk %}" 
+                                               class="btn btn-sm btn-success"
+                                               title="Quick Approve"
+                                               onclick="return confirm('Are you sure you want to approve this application?')">
+                                                <i class="bi bi-check-circle"></i>
+                                            </a>
+                                            <a href="{% url 'admissions:quick_reject' app.pk %}" 
+                                               class="btn btn-sm btn-danger"
+                                               title="Quick Reject"
+                                               onclick="return confirm('Are you sure you want to reject this application?')">
+                                                <i class="bi bi-x-circle"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            <!-- Staff view - Show disabled buttons -->
+                                            {% if user_role == 'staff' and app.status == 'pending' %}
+                                            <button class="btn btn-sm btn-success" disabled title="Only admins can approve">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" disabled title="Only admins can reject">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if applications.has_other_pages %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if applications.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ applications.previous_page_number }}&status={{ current_status }}&course={{ current_course }}&search={{ search_query }}">
+                                    Previous
+                                </a>
+                            </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">Page {{ applications.number }} of {{ applications.paginator.num_pages }}</span>
+                            </li>
+
+                            {% if applications.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ applications.next_page_number }}&status={{ current_status }}&course={{ current_course }}&search={{ search_query }}">
+                                    Next
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="mt-3">No Applications Found</h4>
+                        <p class="text-muted">Try adjusting your filters</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

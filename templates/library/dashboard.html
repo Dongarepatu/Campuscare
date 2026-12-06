@@ -1,0 +1,770 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block title %}Library Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Animated background */
+    .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Floating particles background */
+    .dashboard-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .particle {
+        position: absolute;
+        border-radius: 50%;
+        animation: float 20s infinite;
+    }
+
+    .particle:nth-child(1) {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 107, 129, 0.1);
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .particle:nth-child(2) {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 159, 64, 0.1);
+        top: 60%;
+        right: 10%;
+        animation-delay: 5s;
+    }
+
+    .particle:nth-child(3) {
+        width: 100px;
+        height: 100px;
+        background: rgba(78, 205, 196, 0.1);
+        bottom: 20%;
+        left: 30%;
+        animation-delay: 10s;
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translate(0, 0) rotate(0deg);
+        }
+        25% {
+            transform: translate(50px, -50px) rotate(90deg);
+        }
+        50% {
+            transform: translate(0, -100px) rotate(180deg);
+        }
+        75% {
+            transform: translate(-50px, -50px) rotate(270deg);
+        }
+    }
+
+    /* Hero Section with gradient animation */
+    .dashboard-hero {
+        background: linear-gradient(135deg, #ff6b81 0%, #ff9f40 50%, #4ecdc4 100%);
+        color: white;
+        border-radius: 25px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 20px 60px rgba(255, 107, 129, 0.4);
+        animation: heroSlide 0.8s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: heroRotate 15s linear infinite;
+    }
+
+    @keyframes heroSlide {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes heroRotate {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Stat Cards with vibrant colors */
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        transition: height 0.4s ease;
+    }
+
+    .stat-card:nth-child(1)::before {
+        background: linear-gradient(90deg, #ff6b81, #ff8c94);
+    }
+
+    .stat-card:nth-child(2)::before {
+        background: linear-gradient(90deg, #4ecdc4, #44a08d);
+    }
+
+    .stat-card:nth-child(3)::before {
+        background: linear-gradient(90deg, #ff9f40, #ffb347);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    .stat-card:hover::before {
+        height: 100%;
+        opacity: 0.1;
+    }
+
+    .stat-card:nth-child(1) {
+        animation: fadeInUp 0.6s ease 0.1s backwards;
+    }
+
+    .stat-card:nth-child(2) {
+        animation: fadeInUp 0.6s ease 0.3s backwards;
+    }
+
+    .stat-card:nth-child(3) {
+        animation: fadeInUp 0.6s ease 0.5s backwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stat-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        animation: iconBounce 2s infinite;
+        display: inline-block;
+    }
+
+    .stat-card:nth-child(1) .stat-icon {
+        background: linear-gradient(135deg, #ff6b81, #ff8c94);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card:nth-child(3) .stat-icon {
+        background: linear-gradient(135deg, #ff9f40, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    @keyframes iconBounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .stat-number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        animation: numberCount 1s ease-out;
+    }
+
+    .stat-card:nth-child(1) .stat-number {
+        background: linear-gradient(135deg, #ff6b81, #ff8c94);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card:nth-child(2) .stat-number {
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card:nth-child(3) .stat-number {
+        background: linear-gradient(135deg, #ff9f40, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    @keyframes numberCount {
+        from {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* Quick Action Cards with vibrant colors */
+    .hover-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .hover-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .hover-card:hover::before {
+        left: 100%;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-10px) scale(1.03);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15) !important;
+    }
+
+    .hover-card:nth-child(1):hover {
+        box-shadow: 0 15px 40px rgba(255, 107, 129, 0.4) !important;
+    }
+
+    .hover-card:nth-child(2):hover {
+        box-shadow: 0 15px 40px rgba(78, 205, 196, 0.4) !important;
+    }
+
+    .hover-card:nth-child(3):hover {
+        box-shadow: 0 15px 40px rgba(255, 159, 64, 0.4) !important;
+    }
+
+    .hover-card:nth-child(4):hover {
+        box-shadow: 0 15px 40px rgba(155, 89, 182, 0.4) !important;
+    }
+
+    .hover-card i {
+        transition: transform 0.4s ease;
+    }
+
+    .hover-card:hover i {
+        transform: scale(1.2) rotate(5deg);
+    }
+
+    /* Pulse animation for available seats */
+    .pulse {
+        animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+    }
+
+    /* Welcome badge animation */
+    .welcome-badge {
+        background: rgba(255,255,255,0.25);
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        display: inline-block;
+        backdrop-filter: blur(10px);
+        animation: badgeSlide 0.8s ease-out 0.3s backwards;
+        border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    @keyframes badgeSlide {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* Card headers with gradients */
+    .card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%) !important;
+        border-bottom: none !important;
+        padding: 1.5rem;
+    }
+
+    /* Table hover effects */
+    .table-hover tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .table-hover tbody tr:hover {
+        background: linear-gradient(90deg, rgba(255, 107, 129, 0.05), rgba(255, 159, 64, 0.05));
+        transform: scale(1.01);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    /* Badge animations */
+    .badge {
+        animation: badgePop 0.5s ease;
+        transition: all 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.1);
+    }
+
+    @keyframes badgePop {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.2);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Button effects */
+    .btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    /* Info cards with gradient backgrounds */
+    .card:nth-child(1) .card-header {
+        background: linear-gradient(135deg, #a8e6cf 0%, #ffd3b6 100%) !important;
+    }
+
+    .card:nth-child(2) .card-header {
+        background: linear-gradient(135deg, #ffaaa5 0%, #ff8b94 100%) !important;
+    }
+
+    /* Book icon animation */
+    .bi-book-half {
+        animation: bookFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes bookFloat {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-20px) rotate(5deg);
+        }
+    }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .dashboard-hero {
+            padding: 2rem;
+        }
+
+        .stat-card {
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+        }
+    }
+
+    /* Smooth scroll */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Loading animation for empty state */
+    .text-center i.bi-calendar-x {
+        animation: emptyStateFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes emptyStateFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-15px);
+        }
+    }
+
+    /* Check-in button glow */
+    .btn-success {
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-success:hover {
+        box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+    }
+
+    .btn-warning {
+        box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .btn-warning:hover {
+        box-shadow: 0 8px 25px rgba(255, 193, 7, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Floating particles background -->
+<div class="dashboard-bg">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+</div>
+
+<div class="container">
+    <!-- Hero Section -->
+    <div class="dashboard-hero">
+        <div class="row align-items-center position-relative">
+            <div class="col-md-8">
+                <div class="welcome-badge mb-3">
+                    <i class="bi bi-person-circle me-2"></i>Welcome Back!
+                </div>
+                <h1 class="display-4 fw-bold mb-3">
+                    Hello, {{ user.get_full_name|default:user.username }}! 👋
+                </h1>
+                <p class="lead mb-0">
+                    Book your perfect study spot and make the most of your library experience
+                </p>
+            </div>
+            <div class="col-md-4 text-end">
+                <i class="bi bi-book-half" style="font-size: 8rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="stat-card">
+                <i class="bi bi-grid-3x3 stat-icon"></i>
+                <div class="stat-number">{{ total_seats|default:0 }}</div>
+                <p class="text-muted mb-0 fw-bold">Total Seats Available</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="stat-card">
+                <i class="bi bi-check-circle stat-icon"></i>
+                <div class="stat-number {% if available_seats > 0 %}pulse{% endif %}">{{ available_seats|default:0 }}</div>
+                <p class="text-muted mb-0 fw-bold">Free Right Now</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="stat-card">
+                <i class="bi bi-calendar-check stat-icon"></i>
+                <div class="stat-number">{{ today_bookings|default:0 }}</div>
+                <p class="text-muted mb-0 fw-bold">Bookings Today</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-fill me-2 text-warning"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'library:seat_availability' %}" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm hover-card">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-search display-4 text-primary mb-3"></i>
+                                        <h6 class="card-title fw-bold">Browse Seats</h6>
+                                        <p class="card-text small text-muted">Find available seats</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'library:seat_map' %}" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm hover-card">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-map display-4 text-success mb-3"></i>
+                                        <h6 class="card-title fw-bold">Seat Map</h6>
+                                        <p class="card-text small text-muted">View interactive map</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'library:book_seat' %}" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm hover-card">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-calendar-plus display-4 text-warning mb-3"></i>
+                                        <h6 class="card-title fw-bold">Book Seat</h6>
+                                        <p class="card-text small text-muted">Make a reservation</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'library:my_bookings' %}" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm hover-card">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-journal-bookmark display-4 text-info mb-3"></i>
+                                        <h6 class="card-title fw-bold">My Bookings</h6>
+                                        <p class="card-text small text-muted">View reservations</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Your Bookings -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-info"></i>Your Upcoming Bookings</h5>
+                        <a href="{% url 'library:my_bookings' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if user_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Seat</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in user_bookings %}
+                                <tr>
+                                    <td>
+                                        <strong>Seat {{ booking.seat.seat_number }}</strong><br>
+                                        <small class="text-muted">{{ booking.seat.get_seat_type_display }}</small>
+                                    </td>
+                                    <td>
+                                        {{ booking.date|date:"M d, Y" }}<br>
+                                        <small class="text-muted">
+                                            {% if booking.date == today %}
+                                                Today
+                                            {% else %}
+                                                {{ booking.date|date:"l" }}
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {{ booking.start_time|time:"g:i A" }}<br>
+                                        <small class="text-muted">to {{ booking.end_time|time:"g:i A" }}</small>
+                                    </td>
+                                    <td>
+                                        {% if booking.status == 'BOOKED' %}
+                                            <span class="badge bg-warning text-dark">Booked</span>
+                                        {% elif booking.status == 'CHECKED_IN' %}
+                                            <span class="badge bg-success">Checked In</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if booking.status == 'BOOKED' and booking.date == today %}
+                                            <a href="{% url 'library:check_in' booking.booking_id %}" 
+                                               class="btn btn-sm btn-success">
+                                                <i class="bi bi-box-arrow-in-right"></i> Check In
+                                            </a>
+                                        {% elif booking.status == 'CHECKED_IN' %}
+                                            <a href="{% url 'library:check_out' booking.booking_id %}" 
+                                               class="btn btn-sm btn-warning">
+                                                <i class="bi bi-box-arrow-right"></i> Check Out
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar-x display-1 text-muted mb-3"></i>
+                        <h5 class="text-muted">No upcoming bookings</h5>
+                        <p class="text-muted mb-3">You don't have any active reservations yet.</p>
+                        <a href="{% url 'library:book_seat' %}" class="btn btn-primary">
+                            <i class="bi bi-calendar-plus me-2"></i>Book Your First Seat
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Info -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Library Information</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3">
+                            <i class="bi bi-clock-fill text-primary me-2"></i>
+                            <strong>Hours:</strong> Monday - Sunday, 8:00 AM - 10:00 PM
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                            <strong>Location:</strong> Main Building, 1st Floor
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-telephone-fill text-primary me-2"></i>
+                            <strong>Contact:</strong> (123) 456-7890
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-envelope-fill text-primary me-2"></i>
+                            <strong>Email:</strong> library@campus.edu
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>Booking Rules</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            Maximum 4 hours per booking
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            Book up to 7 days in advance
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            Check-in within 30 minutes of start time
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            Cancel at least 1 hour before
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                            3 no-shows = 1 week suspension
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-white mb-4">
+                <i class="fas fa-chalkboard-teacher me-2"></i>Staff Dashboard
+            </h2>
+            <p class="text-white-50 mb-4">Welcome, {{ user.get_full_name|default:user.username }}!</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-upload text-primary" style="font-size: 3rem;"></i>
+                    <h3 class="mt-3">0</h3>
+                    <p class="text-muted">Uploaded Notes</p>
+                    <a href="{% url 'academics:notes_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock text-warning" style="font-size: 3rem;"></i>
+                    <h3 class="mt-3">0</h3>
+                    <p class="text-muted">Pending Approval</p>
+                    <a href="{% url 'academics:notes_list' %}?status=pending" class="btn btn-sm btn-outline-warning">Check</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                    <h3 class="mt-3">0</h3>
+                    <p class="text-muted">Approved Notes</p>
+                    <a href="{% url 'academics:notes_list' %}?status=approved" class="btn btn-sm btn-outline-success">View</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'academics:upload_notes' %}" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Upload New Note
+                        </a>
+                        <a href="{% url 'academics:notes_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-book me-2"></i>View All Notes
+                        </a>
+                        <a href="{% url 'staff_management:view_students' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-2"></i>View Students
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="fas fa-calendar-check me-2"></i>Attendance
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Information</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-muted">Profile Details</h6>
+                    <ul class="list-unstyled">
+                        <li><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</li>
+                        <li><strong>Email:</strong> {{ user.email }}</li>
+                        <li><strong>Role:</strong> <span class="badge bg-warning">Staff</span></li>
+                        <li><strong>Status:</strong> <span class="badge bg-success">Active</span></li>
+                    </ul>
+                    <a href="#" class="btn btn-sm btn-outline-primary mt-2">
+                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Uploads -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Uploads</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">No recent uploads. <a href="{% url 'academics:upload_notes' %}">Upload your first note</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

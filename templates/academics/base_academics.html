@@ -1,0 +1,463 @@
+<!-- templates/academics/base_academics.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% block academics_title %}Academics{% endblock %} - CampusCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .academics-container {
+        min-height: calc(100vh - 100px);
+    }
+    
+    .academics-sidebar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        position: sticky;
+        top: 90px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .academics-sidebar h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .academics-sidebar .nav {
+        gap: 5px;
+    }
+    
+    .academics-sidebar a {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .academics-sidebar a:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .academics-sidebar a.active {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .academics-sidebar hr {
+        border-color: rgba(255, 255, 255, 0.2);
+        margin: 20px 0;
+    }
+    
+    .academics-sidebar h6 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 15px;
+        margin-bottom: 10px;
+        opacity: 0.8;
+    }
+    
+    .quick-stats {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    
+    .quick-stats h6 {
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        text-transform: none;
+        opacity: 1;
+    }
+    
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stat-item small {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+    
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .stat-item a {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        padding: 0;
+        margin: 0;
+        background: transparent !important;
+        transform: none !important;
+    }
+    
+    .stat-item a:hover {
+        text-decoration: underline;
+        background: transparent !important;
+        transform: none !important;
+    }
+    
+    /* Add CSS classes referenced in notes_list.html */
+    .filter-card {
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    
+    .search-box {
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s;
+    }
+    
+    .search-box:focus {
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        border-color: #667eea;
+    }
+    
+    .note-card {
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .note-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: #667eea;
+    }
+    
+    .category-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        z-index: 1;
+    }
+    
+    .file-icon {
+        font-size: 3.5rem;
+        opacity: 0.8;
+        transition: transform 0.3s;
+    }
+    
+    .note-card:hover .file-icon {
+        transform: scale(1.1);
+    }
+    
+    .download-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+    
+    .download-btn:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .file-extension {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: #495057;
+        background: #f8f9fa;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+    }
+    
+    /* Pagination styles */
+    .pagination .page-link {
+        border-radius: 10px;
+        margin: 0 3px;
+        border: 1px solid #dee2e6;
+        color: #667eea;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+    }
+    
+    .pagination .page-link:hover {
+        background-color: #f8f9fa;
+        border-color: #667eea;
+    }
+    
+    /* Messages container */
+    .messages-container {
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .academics-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .category-badge {
+            font-size: 0.6rem;
+            padding: 4px 8px;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .file-icon {
+            font-size: 2.5rem;
+        }
+    }
+    
+    /* Animation classes */
+    .animate__animated {
+        animation-duration: 0.5s;
+        animation-fill-mode: both;
+    }
+    
+    .animate__fadeInUp {
+        animation-name: fadeInUp;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 20px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 academics-container">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-2 col-md-3 mb-4">
+            <div class="academics-sidebar">
+                <h5><i class="fas fa-graduation-cap"></i>Academics</h5>
+                <nav class="nav flex-column">
+                    <a href="{% url 'academics:notes_list' %}" 
+                       class="{% if request.resolver_match.url_name == 'notes_list' %}active{% endif %}">
+                        <i class="fas fa-book"></i> All Notes
+                    </a>
+                    <a href="{% url 'academics:subjects_list' %}"
+                       class="{% if request.resolver_match.url_name == 'subjects_list' %}active{% endif %}">
+                        <i class="fas fa-list-alt"></i> Subjects
+                    </a>
+                    
+                    <!-- Download History link for all users -->
+                    <a href="{% url 'academics:download_history' %}"
+                       class="{% if request.resolver_match.url_name == 'download_history' %}active{% endif %}">
+                        <i class="fas fa-history"></i> My Downloads
+                    </a>
+                    
+                    {% if user.role in 'staff admin' or user.is_staff or user.is_superuser %}
+                    <hr>
+                    <h6>Staff Actions</h6>
+                    <a href="{% url 'academics:upload_notes' %}"
+                       class="{% if request.resolver_match.url_name == 'upload_notes' %}active{% endif %}">
+                        <i class="fas fa-upload"></i> Upload Notes
+                    </a>
+                    <a href="{% url 'academics:my_uploads' %}"
+                       class="{% if request.resolver_match.url_name == 'my_uploads' %}active{% endif %}">
+                        <i class="fas fa-folder"></i> My Uploads
+                    </a>
+                    
+                    <!-- Admin download history for staff/admin -->
+                    <a href="{% url 'academics:admin_download_history' %}"
+                       class="{% if request.resolver_match.url_name == 'admin_download_history' %}active{% endif %}">
+                        <i class="fas fa-chart-line"></i> All Downloads
+                    </a>
+                    {% endif %}
+                    
+                    {% if user.role == 'admin' or user.is_superuser %}
+                    <hr>
+                    <h6>Admin</h6>
+                    <a href="{% url 'academics:admin_notes_list' %}"
+                       class="{% if request.resolver_match.url_name == 'admin_notes_list' %}active{% endif %}">
+                        <i class="fas fa-cog"></i> Manage Notes
+                    </a>
+                    <a href="/admin/" target="_blank" class="nav-link">
+                        <i class="fas fa-cog"></i> Django Admin
+                    </a>
+                    {% endif %}
+                </nav>
+                
+                <!-- REAL-TIME QUICK STATS -->
+                <div class="quick-stats">
+                    <h6><i class="fas fa-chart-bar me-2"></i>Quick Stats</h6>
+                    
+                    <!-- Total Notes -->
+                    <div class="stat-item">
+                        <small>Total Notes:</small>
+                        <span class="stat-badge" id="total-notes-count">
+                            {% if user.is_authenticated %}
+                                {{ total_notes_count|default:"0" }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <!-- My Downloads -->
+                    <div class="stat-item">
+                        <small>My Downloads:</small>
+                        <a href="{% url 'academics:download_history' %}">
+                            <span class="stat-badge" id="my-downloads-count">
+                                {% if user.is_authenticated %}
+                                    {{ my_downloads_count|default:"0" }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- Today's Downloads -->
+                    <div class="stat-item">
+                        <small>Today's Downloads:</small>
+                        <span class="stat-badge" id="today-downloads-count">
+                            {% if user.is_authenticated %}
+                                {{ today_downloads_count|default:"0" }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    {% if user.role in 'staff admin' or user.is_staff or user.is_superuser %}
+                    <!-- My Uploads -->
+                    <div class="stat-item">
+                        <small>My Uploads:</small>
+                        <a href="{% url 'academics:my_uploads' %}">
+                            <span class="stat-badge" id="my-uploads-count">
+                                {% if user.is_authenticated %}
+                                    {{ my_uploads_count|default:"0" }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- Total Subjects -->
+                    <div class="stat-item">
+                        <small>Total Subjects:</small>
+                        <span class="stat-badge" id="total-subjects-count">
+                            {% if user.is_authenticated %}
+                                {{ total_subjects_count|default:"0" }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-10 col-md-9">
+            {% if messages %}
+            <div class="messages-container mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% block academics_content %}
+            <!-- Content goes here -->
+            {% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add active class to current page
+        const currentPath = window.location.pathname;
+        const sidebarLinks = document.querySelectorAll('.academics-sidebar a');
+        
+        sidebarLinks.forEach(link => {
+            const linkPath = link.getAttribute('href');
+            if (linkPath && currentPath.startsWith(linkPath)) {
+                link.classList.add('active');
+            }
+        });
+        
+        // Add animation to cards
+        const noteCards = document.querySelectorAll('.note-card');
+        noteCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('animate__animated', 'animate__fadeInUp');
+        });
+        
+        // Refresh stats every 30 seconds (optional)
+        setTimeout(refreshStats, 30000);
+    });
+    
+    function refreshStats() {
+        // You can implement AJAX call here to refresh stats without page reload
+        // For now, we'll just refresh the page after 5 minutes
+        setTimeout(function() {
+            window.location.reload();
+        }, 300000); // 5 minutes
+    }
+</script>
+{% endblock %}

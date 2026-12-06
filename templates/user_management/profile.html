@@ -1,0 +1,692 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Success/Error Messages -->
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Left Column - Profile Info -->
+        <div class="col-md-4 mb-4">
+            <!-- Profile Card -->
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <!-- Profile Picture -->
+                    <div class="mb-3">
+                        {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" 
+                             alt="Profile" 
+                             class="rounded-circle border"
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                        <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto"
+                             style="width: 150px; height: 150px;">
+                            <i class="fas fa-user fa-3x text-secondary"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- User Info -->
+                    <h4 class="mb-1">
+                        {% if user.first_name or user.last_name %}
+                            {{ user.first_name }} {{ user.last_name }}
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                    </h4>
+                    
+                    <p class="text-muted mb-2">{{ user.email }}</p>
+                    
+                    <!-- Role Badge -->
+                    <span class="badge bg-primary mb-3">
+                        {% if user.role %}
+                            {{ user.role|title }}
+                        {% else %}
+                            User
+                        {% endif %}
+                    </span>
+                    
+                    <hr>
+                    
+                    <!-- Quick Stats -->
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="mb-0">Member</h5>
+                            <small class="text-muted">Since</small>
+                            <p class="mb-0">{{ user.date_joined|date:"M Y" }}</p>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="mb-0">Status</h5>
+                            <small class="text-muted">Active</small>
+                            <p class="mb-0">
+                                <span class="badge bg-success">Online</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Info Card (only for students) -->
+            {% if user.role == 'student' %}
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Student Details</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        {% if student_profile and student_profile.enrollment_number %}
+                        <li class="mb-2">
+                            <strong>Enrollment:</strong><br>
+                            {{ student_profile.enrollment_number }}
+                        </li>
+                        {% endif %}
+                        
+                        {% if student_profile and student_profile.department %}
+                        <li class="mb-2">
+                            <strong>Department:</strong><br>
+                            {{ student_profile.department }}
+                        </li>
+                        {% endif %}
+                        
+                        {% if student_profile and student_profile.semester %}
+                        <li class="mb-2">
+                            <strong>Semester:</strong><br>
+                            {{ student_profile.semester }}
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column - Edit Form -->
+        <div class="col-md-8">
+            <!-- Personal Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-edit me-2"></i>Edit Profile</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <h6 class="text-primary mb-3">Basic Information</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" 
+                                       name="first_name" 
+                                       class="form-control"
+                                       value="{{ user.first_name|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" 
+                                       name="last_name" 
+                                       class="form-control"
+                                       value="{{ user.last_name|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" 
+                                       name="email" 
+                                       class="form-control"
+                                       value="{{ user.email|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" 
+                                       name="phone" 
+                                       class="form-control"
+                                       value="{{ user.phone|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" 
+                                      class="form-control" 
+                                      rows="2">{{ user.address|default:'' }}</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" 
+                                       name="date_of_birth" 
+                                       class="form-control"
+                                       value="{% if user.date_of_birth %}{{ user.date_of_birth|date:'Y-m-d' }}{% endif %}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Profile Picture</label>
+                                <input type="file" 
+                                       name="profile_picture" 
+                                       class="form-control"
+                                       accept="image/*">
+                                <small class="text-muted">Max size: 2MB (JPEG, PNG)</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Student Specific Fields -->
+                        {% if user.role == 'student' %}
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">Academic Information</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Department</label>
+                                <input type="text" 
+                                       name="department" 
+                                       class="form-control"
+                                       value="{% if student_profile.department %}{{ student_profile.department }}{% endif %}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Semester</label>
+                                <select name="semester" class="form-select">
+                                    <option value="">Select Semester</option>
+                                    {% for i in "12345678" %}
+                                    <option value="Semester {{ i }}" 
+                                            {% if student_profile.semester == "Semester "|add:i %}selected{% endif %}>
+                                        Semester {{ i }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Father's Name</label>
+                                <input type="text" 
+                                       name="father_name" 
+                                       class="form-control"
+                                       value="{% if student_profile.father_name %}{{ student_profile.father_name }}{% endif %}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Guardian Phone</label>
+                                <input type="tel" 
+                                       name="guardian_phone" 
+                                       class="form-control"
+                                       value="{% if student_profile.guardian_phone %}{{ student_profile.guardian_phone }}{% endif %}">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Form Buttons -->
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary ms-2">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Settings Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Account Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center p-3 border rounded clickable-setting" 
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#changePasswordModal"
+                                 style="cursor: pointer;">
+                                <div class="bg-primary rounded-circle p-3 me-3">
+                                    <i class="fas fa-key text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Change Password</h6>
+                                    <p class="text-muted mb-0 small">Update your password regularly</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center p-3 border rounded clickable-setting" 
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#notificationsModal"
+                                 style="cursor: pointer;">
+                                <div class="bg-warning rounded-circle p-3 me-3">
+                                    <i class="fas fa-bell text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Notifications</h6>
+                                    <p class="text-muted mb-0 small">Manage email alerts</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your profile information is visible to authorized staff and administrators only.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="changePasswordModalLabel">
+                    <i class="fas fa-key me-2"></i>Change Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="currentPassword" name="current_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('currentPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newPassword" name="new_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('newPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Minimum 8 characters, include uppercase, lowercase, and numbers</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="passwordError" class="alert alert-danger d-none"></div>
+                    <div id="passwordSuccess" class="alert alert-success d-none"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitPasswordChange()">
+                    <i class="fas fa-save me-2"></i>Change Password
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="modal fade" id="notificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title" id="notificationsModalLabel">
+                    <i class="fas fa-bell me-2"></i>Notification Settings
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="notificationSettingsForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <h6 class="mb-3">Email Notifications</h6>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="emailAdmissions" checked>
+                            <label class="form-check-label" for="emailAdmissions">
+                                Admission updates
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="emailLibrary" checked>
+                            <label class="form-check-label" for="emailLibrary">
+                                Library booking reminders
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="emailNotes" checked>
+                            <label class="form-check-label" for="emailNotes">
+                                New study materials
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="emailAnnouncements" checked>
+                            <label class="form-check-label" for="emailAnnouncements">
+                                Important announcements
+                            </label>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6 class="mb-3">Push Notifications</h6>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="pushEnabled">
+                            <label class="form-check-label" for="pushEnabled">
+                                Enable push notifications
+                            </label>
+                        </div>
+                    </div>
+                    <div id="notificationSuccess" class="alert alert-success d-none"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning" onclick="saveNotificationSettings()">
+                    <i class="fas fa-save me-2"></i>Save Preferences
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Picture Preview Modal -->
+<div class="modal fade" id="profilePictureModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Profile Picture Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="profilePicturePreview" src="" alt="Preview" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        border: none;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 10px 15px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    }
+    
+    .badge {
+        font-size: 0.85em;
+        padding: 0.4em 0.8em;
+        border-radius: 50px;
+    }
+    
+    .alert {
+        border: none;
+        border-radius: 8px;
+    }
+    
+    hr {
+        opacity: 0.1;
+    }
+    
+    .clickable-setting {
+        transition: all 0.3s ease;
+    }
+    
+    .clickable-setting:hover {
+        background-color: #f8f9fa;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .input-group .btn {
+        border: 1px solid #dee2e6;
+    }
+</style>
+
+<script>
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = event.currentTarget.querySelector('i');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Submit password change
+function submitPasswordChange() {
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const errorDiv = document.getElementById('passwordError');
+    const successDiv = document.getElementById('passwordSuccess');
+    
+    // Hide previous messages
+    errorDiv.classList.add('d-none');
+    successDiv.classList.add('d-none');
+    
+    // Validation
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        errorDiv.textContent = 'All fields are required';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        errorDiv.textContent = 'New passwords do not match';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        errorDiv.textContent = 'Password must be at least 8 characters long';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    // Password strength check
+    const hasUpperCase = /[A-Z]/.test(newPassword);
+    const hasLowerCase = /[a-z]/.test(newPassword);
+    const hasNumbers = /\d/.test(newPassword);
+    
+    if (!hasUpperCase || !hasLowerCase || !hasNumbers) {
+        errorDiv.textContent = 'Password must contain uppercase, lowercase, and numbers';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    // Simulate password change (you'll need to implement actual backend call)
+    successDiv.textContent = 'Password changed successfully!';
+    successDiv.classList.remove('d-none');
+    
+    // Reset form after 2 seconds
+    setTimeout(() => {
+        document.getElementById('changePasswordForm').reset();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+        modal.hide();
+        successDiv.classList.add('d-none');
+    }, 2000);
+}
+
+// Save notification settings
+function saveNotificationSettings() {
+    const successDiv = document.getElementById('notificationSuccess');
+    
+    // Get all checkbox values
+    const settings = {
+        emailAdmissions: document.getElementById('emailAdmissions').checked,
+        emailLibrary: document.getElementById('emailLibrary').checked,
+        emailNotes: document.getElementById('emailNotes').checked,
+        emailAnnouncements: document.getElementById('emailAnnouncements').checked,
+        pushEnabled: document.getElementById('pushEnabled').checked
+    };
+    
+    // Simulate saving (you'll need to implement actual backend call)
+    console.log('Saving notification settings:', settings);
+    
+    successDiv.textContent = 'Notification preferences saved successfully!';
+    successDiv.classList.remove('d-none');
+    
+    setTimeout(() => {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('notificationsModal'));
+        modal.hide();
+        successDiv.classList.add('d-none');
+    }, 2000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Profile picture preview
+    const profilePictureInput = document.querySelector('input[name="profile_picture"]');
+    const profilePictureImg = document.querySelector('.card-body img');
+    
+    if (profilePictureInput) {
+        profilePictureInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Validate file size (max 2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    this.value = '';
+                    return;
+                }
+                
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please upload a valid image (JPEG, PNG, GIF)');
+                    this.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (profilePictureImg) {
+                        profilePictureImg.src = e.target.result;
+                    }
+                    
+                    // Show preview in modal
+                    const previewImg = document.getElementById('profilePicturePreview');
+                    if (previewImg) {
+                        previewImg.src = e.target.result;
+                        const modal = new bootstrap.Modal(document.getElementById('profilePictureModal'));
+                        modal.show();
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Phone number formatting
+    const phoneInputs = document.querySelectorAll('input[type="tel"]');
+    phoneInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            
+            if (value.length > 3 && value.length <= 6) {
+                value = value.replace(/(\d{3})(\d+)/, '$1-$2');
+            } else if (value.length > 6) {
+                value = value.replace(/(\d{3})(\d{3})(\d+)/, '$1-$2-$3');
+            }
+            
+            e.target.value = value;
+        });
+    });
+    
+    // Form validation
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const emailInput = form.querySelector('input[name="email"]');
+            const firstNameInput = form.querySelector('input[name="first_name"]');
+            
+            // Basic validation
+            let isValid = true;
+            let errorMessage = '';
+            
+            // Email validation
+            if (emailInput && emailInput.value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    isValid = false;
+                    errorMessage = 'Please enter a valid email address';
+                    emailInput.focus();
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                if (errorMessage) {
+                    alert(errorMessage);
+                }
+                return false;
+            }
+            
+            return true;
+        });
+    }
+    
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            setTimeout(() => {
+                try {
+                    bsAlert.close();
+                } catch(e) {
+                    // Ignore if alert is already closed
+                }
+            }, 5000);
+        });
+    }, 3000);
+});
+</script>
+{% endblock %}

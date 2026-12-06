@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Directory - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">
+                <i class="fas fa-users me-2"></i>Staff Directory
+            </h1>
+            <p class="text-muted">Meet our dedicated team of educators and administrators</p>
+        </div>
+        {% if is_admin %}
+        <a href="{% url 'staff_management:add_staff' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add New Staff
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get">
+                <div class="input-group">
+                    <input type="text" 
+                           name="search" 
+                           class="form-control" 
+                           placeholder="Search by name, email, employee ID, or department..." 
+                           value="{{ search_query }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    {% if search_query %}
+                    <a href="{% url 'staff_management:staff_directory' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teaching Staff Section -->
+    <h3 class="mb-3">
+        <i class="fas fa-chalkboard-teacher me-2"></i>Teaching Staff
+    </h3>
+    
+    {% if staff_members %}
+    <div class="row">
+        {% for staff in staff_members %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 80px; height: 80px; font-size: 32px;">
+                            {{ staff.user.first_name|first|upper }}{{ staff.user.last_name|first|upper }}
+                        </div>
+                        <h5 class="card-title mb-1">{{ staff.user.get_full_name|default:staff.user.username }}</h5>
+                        <span class="badge bg-success">Staff Member</span>
+                        {% if staff.employee_id %}
+                        <div class="mt-2">
+                            <small class="text-muted">ID: {{ staff.employee_id }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="small">
+                        {% if staff.user.email %}
+                        <div class="mb-2">
+                            <i class="fas fa-envelope me-2 text-primary"></i>
+                            {{ staff.user.email }}
+                        </div>
+                        {% endif %}
+                        
+                        {% if staff.department %}
+                        <div class="mb-2">
+                            <i class="fas fa-building me-2 text-warning"></i>
+                            {{ staff.department }}
+                        </div>
+                        {% endif %}
+                        
+                        {% if staff.position %}
+                        <div class="mb-2">
+                            <i class="fas fa-briefcase me-2 text-info"></i>
+                            {{ staff.position }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-calendar me-2 text-secondary"></i>
+                            Joined {{ staff.user.date_joined|date:"M Y" }}
+                        </div>
+                    </div>
+                    
+                    {% if is_admin %}
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'staff_management:edit_staff' staff.id %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'staff_management:delete_staff' staff.id %}" class="btn btn-sm btn-danger" 
+                           onclick="return confirm('Are you sure?')">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>
+        {% if search_query %}
+        No staff members found matching "{{ search_query }}"
+        {% else %}
+        No teaching staff members found.
+        {% endif %}
+        {% if is_admin and not search_query %}
+        <a href="{% url 'staff_management:add_staff' %}" class="alert-link">Add one now</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Administrative Staff Section -->
+    <h3 class="mb-3 mt-5">
+        <i class="fas fa-user-shield me-2"></i>Administrative Staff
+    </h3>
+    
+    {% if admin_members %}
+    <div class="row">
+        {% for admin in admin_members %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 80px; height: 80px; font-size: 32px;">
+                            {{ admin.first_name|first|upper }}{{ admin.last_name|first|upper }}
+                        </div>
+                        <h5 class="card-title mb-1">{{ admin.get_full_name|default:admin.username }}</h5>
+                        <span class="badge bg-info">Administrator</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="small">
+                        {% if admin.email %}
+                        <div class="mb-2">
+                            <i class="fas fa-envelope me-2 text-primary"></i>
+                            {{ admin.email }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-calendar me-2 text-secondary"></i>
+                            Joined {{ admin.date_joined|date:"M Y" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>
+        {% if search_query %}
+        No administrators found matching "{{ search_query }}"
+        {% else %}
+        No administrative staff members found.
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Statistics -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ total_staff }}</h3>
+                    <p class="mb-0">Teaching Staff</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ total_admins }}</h3>
+                    <p class="mb-0">Administrators</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ total_staff|add:total_admins }}</h3>
+                    <p class="mb-0">Total Staff</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

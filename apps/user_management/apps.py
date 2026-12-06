@@ -1,0 +1,7 @@
+# apps/user_management/apps.py
+from django.apps import AppConfig
+
+class UserManagementConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'apps.user_management'  # Full Python path
+    label = 'user_management'  # Short name for database

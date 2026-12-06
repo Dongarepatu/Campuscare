@@ -1,0 +1,162 @@
+<!-- templates/staff_management/add_staff.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ page_title }}</h3>
+                    <div class="card-tools">
+                        <a href="{% url 'staff_management:staff_directory' %}" class="btn btn-default btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back to Directory
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if user_form.non_field_errors or staff_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ user_form.non_field_errors }}
+                            {{ staff_form.non_field_errors }}
+                        </div>
+                        {% endif %}
+                        
+                        <h4>User Account Information</h4>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.first_name.id_for_label }}">First Name *</label>
+                                    {{ user_form.first_name }}
+                                    {% if user_form.first_name.errors %}
+                                        <small class="text-danger">{{ user_form.first_name.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.last_name.id_for_label }}">Last Name *</label>
+                                    {{ user_form.last_name }}
+                                    {% if user_form.last_name.errors %}
+                                        <small class="text-danger">{{ user_form.last_name.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.email.id_for_label }}">Email *</label>
+                                    {{ user_form.email }}
+                                    {% if user_form.email.errors %}
+                                        <small class="text-danger">{{ user_form.email.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.username.id_for_label }}">Username *</label>
+                                    {{ user_form.username }}
+                                    {% if user_form.username.errors %}
+                                        <small class="text-danger">{{ user_form.username.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.password.id_for_label }}">Password *</label>
+                                    {{ user_form.password }}
+                                    {% if user_form.password.errors %}
+                                        <small class="text-danger">{{ user_form.password.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ user_form.confirm_password.id_for_label }}">Confirm Password *</label>
+                                    {{ user_form.confirm_password }}
+                                    {% if user_form.confirm_password.errors %}
+                                        <small class="text-danger">{{ user_form.confirm_password.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 class="mt-4">Staff Profile Information</h4>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ staff_form.employee_id.id_for_label }}">Employee ID *</label>
+                                    {{ staff_form.employee_id }}
+                                    {% if staff_form.employee_id.errors %}
+                                        <small class="text-danger">{{ staff_form.employee_id.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ staff_form.department.id_for_label }}">Department *</label>
+                                    {{ staff_form.department }}
+                                    {% if staff_form.department.errors %}
+                                        <small class="text-danger">{{ staff_form.department.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ staff_form.position.id_for_label }}">Position *</label>
+                                    {{ staff_form.position }}
+                                    {% if staff_form.position.errors %}
+                                        <small class="text-danger">{{ staff_form.position.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ staff_form.joining_date.id_for_label }}">Joining Date *</label>
+                                    {{ staff_form.joining_date }}
+                                    {% if staff_form.joining_date.errors %}
+                                        <small class="text-danger">{{ staff_form.joining_date.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Staff Member
+                            </button>
+                            <a href="{% url 'staff_management:staff_directory' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

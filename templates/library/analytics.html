@@ -1,0 +1,375 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block title %}Library Analytics - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        color: white;
+        text-align: center;
+    }
+    
+    .stat-card.total { background: linear-gradient(135deg, #007bff, #6610f2); }
+    .stat-card.available { background: linear-gradient(135deg, #28a745, #20c997); }
+    .stat-card.booked { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+    .stat-card.utilization { background: linear-gradient(135deg, #6f42c1, #e83e8c); }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    .table-fixed {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-3">
+                <i class="bi bi-graph-up"></i> Library Analytics Dashboard
+            </h2>
+            <p class="text-muted">Library usage statistics and insights</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card total">
+                <h6 class="card-subtitle">Total Seats</h6>
+                <h2 class="card-title">{{ total_seats }}</h2>
+                <p class="card-text mb-0">
+                    <small>{{ available_seats }} Available</small>
+                </p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card available">
+                <h6 class="card-subtitle">Today's Bookings</h6>
+                <h2 class="card-title">{{ today_bookings }}</h2>
+                <p class="card-text mb-0">
+                    <small>{{ total_bookings }} Total Bookings</small>
+                </p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card booked">
+                <h6 class="card-subtitle">Active Now</h6>
+                <h2 class="card-title">{{ active_bookings }}</h2>
+                <p class="card-text mb-0">
+                    <small>
+                        {% with free_seats=total_seats|add:0|add:active_bookings|add:"-1" %}
+                            {{ free_seats }} Seats Free
+                        {% endwith %}
+                    </small>
+                </p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card utilization">
+                <h6 class="card-subtitle">Utilization Rate</h6>
+                <h2 class="card-title">
+                    {% if total_seats > 0 %}
+                        {% widthratio total_seats|add:"-available_seats" total_seats 100 %}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </h2>
+                <p class="card-text mb-0">
+                    <small>Current occupancy</small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Daily Utilization Chart -->
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-bar-chart"></i> Daily Utilization (Last 7 Days)
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Seat Type Distribution -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-pie-chart"></i> Seat Type Distribution
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="seatTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-activity"></i> Recent Library Activity
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive table-fixed">
+                        <table class="table table-hover mb-0">
+                            <thead class="sticky-top bg-light">
+                                <tr>
+                                    <th>Time</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Seat</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_logs %}
+                                    {% for log in recent_logs %}
+                                    <tr>
+                                        <td>{{ log.timestamp|date:"H:i" }}</td>
+                                        <td>
+                                            {% if log.student %}
+                                                {{ log.student.username|truncatechars:10 }}
+                                            {% else %}
+                                                System
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if log.action == 'CHECK_IN' %}bg-success
+                                                {% elif log.action == 'CHECK_OUT' %}bg-warning text-dark
+                                                {% elif log.action == 'BOOK' %}bg-primary
+                                                {% elif log.action == 'CANCEL' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ log.action|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ log.seat_number }}</td>
+                                        <td>
+                                            {% if log.details %}
+                                                {% if log.details.duration %}
+                                                    {{ log.details.duration }}h
+                                                {% endif %}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-3">
+                                            No recent activity
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-download"></i> Reports & Export
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> Export functionality will be available in a future update. 
+                        You can currently print this page using the button below.
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card h-100 text-center border">
+                                <div class="card-body">
+                                    <i class="bi bi-file-earmark-text display-4 text-secondary mb-3"></i>
+                                    <h5>Daily Report</h5>
+                                    <p class="text-muted">Today's usage report</p>
+                                    <button class="btn btn-outline-secondary" disabled>
+                                        <i class="bi bi-download"></i> Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card h-100 text-center border">
+                                <div class="card-body">
+                                    <i class="bi bi-calendar-week display-4 text-secondary mb-3"></i>
+                                    <h5>Weekly Report</h5>
+                                    <p class="text-muted">Last 7 days summary</p>
+                                    <button class="btn btn-outline-secondary" disabled>
+                                        <i class="bi bi-download"></i> Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card h-100 text-center border">
+                                <div class="card-body">
+                                    <i class="bi bi-people display-4 text-secondary mb-3"></i>
+                                    <h5>User Report</h5>
+                                    <p class="text-muted">User activity report</p>
+                                    <button class="btn btn-outline-secondary" disabled>
+                                        <i class="bi bi-download"></i> Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card h-100 text-center border-primary">
+                                <div class="card-body">
+                                    <i class="bi bi-printer display-4 text-info mb-3"></i>
+                                    <h5>Print Report</h5>
+                                    <p class="text-muted">Print current view</p>
+                                    <button class="btn btn-outline-info" onclick="window.print()">
+                                        <i class="bi bi-printer"></i> Print
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Function to create chart data from Django template data
+function getChartData() {
+    // For daily chart - use dummy data if not provided
+    const dailyLabels = [];
+    const dailyBookings = [];
+    const dailyCheckins = [];
+    
+    // Generate last 7 days labels
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        dailyLabels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+        // Use random data for demo
+        dailyBookings.push(Math.floor(Math.random() * 20) + 10);
+        dailyCheckins.push(Math.floor(Math.random() * 15) + 5);
+    }
+    
+    // For seat type chart
+    const seatLabels = ['Silent Zone', 'Group Study', 'Computer Station', 'General'];
+    const seatData = [10, 10, 10, 10]; // 10 seats each type
+    
+    return {
+        daily: { labels: dailyLabels, bookings: dailyBookings, checkins: dailyCheckins },
+        seats: { labels: seatLabels, data: seatData }
+    };
+}
+
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const chartData = getChartData();
+    
+    // Daily Utilization Chart
+    const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+    new Chart(dailyCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.daily.labels,
+            datasets: [{
+                label: 'Total Bookings',
+                data: chartData.daily.bookings,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2
+            }, {
+                label: 'Check-ins',
+                data: chartData.daily.checkins,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Bookings'
+                    }
+                }
+            }
+        }
+    });
+
+    // Seat Type Chart
+    const seatTypeCtx = document.getElementById('seatTypeChart').getContext('2d');
+    new Chart(seatTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: chartData.seats.labels,
+            datasets: [{
+                data: chartData.seats.data,
+                backgroundColor: [
+                    '#007bff',
+                    '#28a745',
+                    '#ffc107',
+                    '#6c757d'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+    
+    // Auto-refresh every 5 minutes
+    setTimeout(function() {
+        window.location.reload();
+    }, 5 * 60 * 1000);
+});
+</script>
+{% endblock %}

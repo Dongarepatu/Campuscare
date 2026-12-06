@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Application - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-search display-1 text-primary"></i>
+                        <h2 class="mt-3">Track Your Application</h2>
+                        <p class="text-muted">Enter your Application ID and Email to check status</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if messages %}
+                        <div class="mb-3">
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="application_id" class="form-label">
+                                Application ID *
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="application_id" 
+                                   name="application_id" 
+                                   placeholder="Enter Application ID (e.g., 1 or APP-00001)"
+                                   required>
+                            <small class="text-muted">
+                                You can enter just the number (e.g., <strong>1</strong>) or the full ID (e.g., <strong>APP-00001</strong>)
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="email" class="form-label">
+                                Email Address *
+                            </label>
+                            <input type="email" 
+                                   class="form-control form-control-lg" 
+                                   id="email" 
+                                   name="email" 
+                                   placeholder="your.email@example.com"
+                                   required>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-search"></i> Track Application
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-2">Don't have an Application ID yet?</p>
+                        <a href="{% url 'admissions:submit_form' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-file-earmark-text"></i> Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Text -->
+            <div class="alert alert-light mt-4">
+                <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Need Help?</h6>
+                <p class="mb-0">
+                    If you've submitted an application, you should have received an Application ID. 
+                    Use that ID along with the email you provided during application to track your status.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

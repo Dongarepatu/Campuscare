@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+    
+    <div class="container py-5 position-relative">
+        <!-- Header -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="hero-header animate-slide-up">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-user-shield me-3"></i>
+                        Admin Dashboard
+                    </h1>
+                    <p class="lead text-white-80 mb-0">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards with FIXED Visibility -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card cyan-theme animate-fade-in-up" data-delay="0">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <i class="fas fa-users icon-cyan"></i>
+                        </div>
+                        <h3 class="count-number visible-number">{{ student_users|default:0 }}</h3>
+                        <p class="text-white-70 mb-3 fw-medium">Total Students</p>
+                        <a href="{% url 'user_management:admin_student_list' %}" class="btn btn-cyan btn-hover">
+                            <i class="fas fa-eye me-2"></i>View All
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card pink-theme animate-fade-in-up" data-delay="100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <i class="fas fa-user-tie icon-pink"></i>
+                        </div>
+                        <h3 class="count-number visible-number">{{ staff_users|default:0 }}</h3>
+                        <p class="text-white-70 mb-3 fw-medium">Staff Directory</p>
+                        <a href="{% url 'user_management:admin_staff_list' %}" class="btn btn-pink btn-hover">
+                            <i class="fas fa-cog me-2"></i>Manage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card lime-theme animate-fade-in-up" data-delay="200">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <i class="fas fa-file-alt icon-lime"></i>
+                        </div>
+                        <h3 class="count-number visible-number">{{ total_notes|default:0 }}</h3>
+                        <p class="text-white-70 mb-3 fw-medium">Study Notes</p>
+                        <a href="{% url 'academics:admin_notes_list' %}" class="btn btn-lime btn-hover">
+                            <i class="fas fa-edit me-2"></i>Manage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card orange-theme animate-fade-in-up" data-delay="300">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <i class="fas fa-download icon-orange"></i>
+                        </div>
+                        <h3 class="count-number visible-number">{{ total_downloads|default:0 }}</h3>
+                        <p class="text-muted-90 mb-3 fw-medium">Total Downloads</p>
+                        <a href="{% url 'academics:admin_download_history' %}" class="btn btn-orange btn-hover">
+                            <i class="fas fa-history me-2"></i>View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Actions - FIXED VISIBILITY -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card admin-actions-card animate-slide-up-delay">
+                    <div class="card-header bg-gradient-cyber">
+                        <h5 class="mb-0 text-white">
+                            <i class="fas fa-tasks me-2"></i>
+                            Quick Admin Actions
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'user_management:admin_student_list' %}" class="list-group-item action-item cyan-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-cyan-soft">
+                                        <i class="fas fa-users action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Manage Students</div>
+                                        <small class="action-small-white">View, edit & manage student accounts</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-cyan action-icon-white"></i>
+                                </div>
+                            </a>
+                            <a href="{% url 'user_management:admin_staff_list' %}" class="list-group-item action-item pink-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-pink-soft">
+                                        <i class="fas fa-user-tie action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Manage Staff</div>
+                                        <small class="action-small-white">Staff directory & permissions</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-pink action-icon-white"></i>
+                                </div>
+                            </a>
+                            <a href="{% url 'academics:admin_notes_list' %}" class="list-group-item action-item lime-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-lime-soft">
+                                        <i class="fas fa-book action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Manage Study Notes</div>
+                                        <small class="action-small-white">Review & moderate notes</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-lime action-icon-white"></i>
+                                </div>
+                            </a>
+                            <a href="{% url 'academics:admin_download_history' %}" class="list-group-item action-item orange-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-orange-soft">
+                                        <i class="fas fa-history action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Download History</div>
+                                        <small class="action-small-white">Track all downloads</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-orange action-icon-white"></i>
+                                </div>
+                            </a>
+                            <a href="/admin/" class="list-group-item action-item purple-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-purple-soft">
+                                        <i class="fas fa-cog action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Django Admin Panel</div>
+                                        <small class="action-small-white">Full system administration</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-purple action-icon-white"></i>
+                                </div>
+                            </a>
+                            <a href="{% url 'user_management:admin_create_staff' %}" class="list-group-item action-item indigo-accent">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon bg-indigo-soft">
+                                        <i class="fas fa-user-plus action-icon-white"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="fw-bold action-text-white">Create Staff Account</div>
+                                        <small class="action-small-white">Add new staff member</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-indigo action-icon-white"></i>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --cyan: #00ffff;
+    --pink: #ff1493;
+    --lime: #32ff32;
+    --orange: #ffa500;
+    --purple: #8000ff;
+    --indigo: #4b00ff;
+    --white-70: rgba(255,255,255,0.7);
+    --white-80: rgba(255,255,255,0.8);
+    --white-90: rgba(255,255,255,0.9);
+}
+
+.admin-dashboard {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #000000 0%, #0d1117 30%, #161b22 70%, #21262d 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background-image: 
+        radial-gradient(circle at 10% 90%, rgba(0, 255, 255, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(255, 20, 147, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(50, 255, 50, 0.08) 0%, transparent 40%);
+    animation: bgFloat 25s ease-in-out infinite;
+}
+
+@keyframes bgFloat {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+    50% { transform: scale(1.1) rotate(180deg); opacity: 0.9; }
+}
+
+.container { z-index: 1; }
+
+.hero-header h1 {
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 50%, var(--lime) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stats-card {
+    background: rgba(16, 16, 94, 0.95) !important;
+    backdrop-filter: blur(30px);
+    border: 1px solid rgb(9, 8, 8);
+    border-radius: 24px;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
+    transition: left 0.6s;
+}
+
+.stats-card:hover::before { left: 100%; }
+
+.stats-card:hover {
+    transform: translateY(-20px) scale(1.03);
+    box-shadow: 0 35px 70px rgba(0, 0, 0, 0.5), 0 0 50px rgba(var(--cyan), 0.3);
+    border-color: rgba(var(--cyan), 0.4);
+}
+
+/* FIXED NUMBER VISIBILITY */
+.visible-number {
+    color: #ffffff !important;
+    font-size: 3.2rem !important;
+    font-weight: 900 !important;
+    text-shadow: 
+        0 0 10px rgba(255,255,255,0.8),
+        0 2px 4px rgba(0,0,0,0.8),
+        0 0 30px rgba(255,255,255,0.4) !important;
+    -webkit-text-stroke: 1px rgba(0,0,0,0.8);
+    background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin: 0;
+    padding: 0.2rem 0;
+}
+
+.icon-wrapper {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.stats-card:hover .icon-wrapper {
+    transform: scale(1.15) rotateY(360deg);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.icon-cyan { 
+    background: rgba(0, 255, 255, 0.25); 
+    color: var(--cyan); 
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.6); 
+    font-size: 2rem;
+}
+.icon-pink { 
+    background: rgba(255, 20, 147, 0.25); 
+    color: var(--pink); 
+    box-shadow: 0 0 30px rgba(255, 20, 147, 0.6); 
+    font-size: 2rem;
+}
+.icon-lime { 
+    background: rgba(50, 255, 50, 0.25); 
+    color: var(--lime); 
+    box-shadow: 0 0 30px rgba(50, 255, 50, 0.6); 
+    font-size: 2rem;
+}
+.icon-orange { 
+    background: rgba(255, 165, 0, 0.25); 
+    color: var(--orange); 
+    box-shadow: 0 0 30px rgba(255, 165, 0, 0.6); 
+    font-size: 2rem;
+}
+
+.text-white-70 { color: var(--white-70) !important; }
+.text-white-80 { color: var(--white-80) !important; }
+.text-white-90 { color: var(--white-90) !important; }
+.text-muted-90 { color: var(--white-90) !important; }
+
+.btn-hover {
+    border-radius: 30px;
+    padding: 12px 32px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(20px);
+    border-width: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-hover:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.btn-cyan { border-color: var(--cyan); color: var(--cyan); }
+.btn-cyan:hover { background: var(--cyan); color: #000; box-shadow: 0 0 30px var(--cyan); }
+.btn-pink { border-color: var(--pink); color: var(--pink); }
+.btn-pink:hover { background: var(--pink); color: #fff; box-shadow: 0 0 30px var(--pink); }
+.btn-lime { border-color: var(--lime); color: var(--lime); }
+.btn-lime:hover { background: var(--lime); color: #000; box-shadow: 0 0 30px var(--lime); }
+.btn-orange { border-color: var(--orange); color: var(--orange); }
+.btn-orange:hover { background: var(--orange); color: #000; box-shadow: 0 0 30px var(--orange); }
+
+.bg-gradient-cyber {
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 50%, var(--lime) 100%) !important;
+}
+
+.admin-actions-card {
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    backdrop-filter: blur(30px);
+    background: rgba(26, 40, 90, 0.98) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* CRITICAL FIX: Ensure Quick Admin Actions text is VISIBLE */
+.action-item {
+    transition: all 0.4s ease;
+    border: none;
+    padding: 1.5rem 2rem;
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.action-text-white {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8) !important;
+}
+
+.action-small-white {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500 !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8) !important;
+}
+
+.action-icon-white {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8) !important;
+}
+
+.action-item:hover {
+    background: rgba(0, 255, 255, 0.15) !important;
+    transform: translateX(20px);
+    border-left: 6px solid var(--cyan) !important;
+}
+
+.action-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+.text-cyan { color: var(--cyan) !important; }
+.text-pink { color: var(--pink) !important; }
+.text-lime { color: var(--lime) !important; }
+.text-orange { color: var(--orange) !important; }
+.text-purple { color: var(--purple) !important; }
+.text-indigo { color: var(--indigo) !important; }
+
+.cyan-accent:hover { border-left: 6px solid var(--cyan) !important; }
+.pink-accent:hover { border-left: 6px solid var(--pink) !important; }
+.lime-accent:hover { border-left: 6px solid var(--lime) !important; }
+.orange-accent:hover { border-left: 6px solid var(--orange) !important; }
+.purple-accent:hover { border-left: 6px solid var(--purple) !important; }
+.indigo-accent:hover { border-left: 6px solid var(--indigo) !important; }
+
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up { animation: fadeInUp 1s ease forwards; }
+.animate-slide-up { animation: slideUp 1.2s ease forwards; }
+.animate-slide-up-delay { 
+    animation: slideUp 1.2s ease 0.4s forwards; 
+    opacity: 0; 
+}
+
+@media (max-width: 768px) {
+    .visible-number { font-size: 2.5rem !important; }
+    .icon-wrapper { width: 80px; height: 80px; }
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.4); }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--cyan), var(--pink));
+    border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(var(--pink), var(--lime)); }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Stagger animations
+    const animatedElements = document.querySelectorAll('.animate-fade-in-up');
+    animatedElements.forEach((el, index) => {
+        const delay = el.dataset.delay || 0;
+        el.style.animationDelay = `${delay}ms`;
+    });
+    
+    // Enhanced counter animation with better visibility
+    function animateCounters() {
+        const counters = document.querySelectorAll('.count-number');
+        counters.forEach(counter => {
+            const target = parseInt(counter.textContent.replace(/,/g, ''));
+            if (target === 0) return;
+            
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            const startTime = performance.now();
+            
+            const updateCounter = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                current = target * easeProgress;
+                counter.textContent = Math.floor(current).toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target.toLocaleString();
+                }
+            };
+            requestAnimationFrame(updateCounter);
+        });
+    }
+    
+    // Trigger on scroll into view
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+    
+    observer.observe(document.querySelector('.stats-card'));
+});
+</script>
+{% endblock %}

@@ -1,0 +1,554 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <div class="brand-wrapper">
+                <i class="bi bi-mortarboard-fill brand-icon"></i>
+                <span class="brand-text">CampusCare</span>
+            </div>
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        <i class="bi bi-house-fill"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                
+                <!-- Features Link -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'features' %}">
+                        <i class="bi bi-star-fill"></i>
+                        <span>Features</span>
+                    </a>
+                </li>
+                
+                <!-- About Link -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'about' %}">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>About</span>
+                    </a>
+                </li>
+                
+                <!-- Contact Link -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'contact' %}">
+                        <i class="bi bi-envelope-fill"></i>
+                        <span>Contact</span>
+                    </a>
+                </li>
+                
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard/">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Materials - Only visible for Staff and Students, NOT Admin -->
+                    {% if not user.is_admin_user %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'academics:notes_list' %}">
+                            <i class="bi bi-journal-text"></i>
+                            <span> Notes</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Admissions - Only visible for Staff and Students, NOT Admin -->
+                    {% if not user.is_admin_user %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-file-earmark-check"></i>
+                            <span>Admissions</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'admissions:home' %}">
+                                <i class="bi bi-house"></i> Home
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'admissions:course_list' %}">
+                                <i class="bi bi-book"></i> Courses
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'admissions:submit_form' %}">
+                                <i class="bi bi-plus-circle"></i> Apply
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'admissions:track_by_email' %}">
+                                <i class="bi bi-search"></i> Track
+                            </a></li>
+                            
+                            {% if user.is_student_user %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admissions:my_applications' %}">
+                                <i class="bi bi-file-text"></i> My Applications
+                            </a></li>
+                            {% endif %}
+                            
+                            {% if user.is_staff_user %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admissions:all_applications' %}">
+                                <i class="bi bi-clipboard-data"></i> Manage
+                            </a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- LIBRARY DROPDOWN - Only for Students -->
+                    {% if user.is_student_user %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-book"></i>
+                            <span>Library</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/library/">
+                                <i class="bi bi-house-door"></i> Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="/library/availability/">
+                                <i class="bi bi-grid-3x3-gap"></i> Available Seats
+                            </a></li>
+                            <li><a class="dropdown-item" href="/library/book/">
+                                <i class="bi bi-plus-circle"></i> Book Seat
+                            </a></li>
+                            <li><a class="dropdown-item" href="/library/seat-map/">
+                                <i class="bi bi-diagram-3"></i> Seat Map
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/library/my-bookings/">
+                                <i class="bi bi-bookmark-check"></i> My Bookings
+                            </a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Staff Menu - Only for Staff, NOT for Admin -->
+                    {% if user.is_staff_user %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-gear-fill"></i>
+                                <span>Staff</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'academics:upload_notes' %}">
+                                    <i class="bi bi-upload"></i> Upload Notes
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'academics:my_uploads' %}">
+                                    <i class="bi bi-files"></i> My Uploads
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'academics:admin_download_history' %}">
+                                    <i class="bi bi-clock-history"></i> All Downloads
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Admin Menu - Only for Admin -->
+                    {% if user.is_admin_user %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-shield-lock"></i>
+                                <span>Admin</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'user_management:admin_dashboard' %}">
+                                    <i class="bi bi-speedometer2"></i> Admin Dashboard
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'user_management:admin_student_list' %}">
+                                    <i class="bi bi-people"></i> Manage Students
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'user_management:admin_staff_list' %}">
+                                    <i class="bi bi-person-badge"></i> Manage Staff
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'academics:admin_notes_list' %}">
+                                    <i class="bi bi-book"></i> Manage Notes
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'academics:admin_download_history' %}">
+                                    <i class="bi bi-clock-history"></i> Download History
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin/">
+                                    <i class="bi bi-gear"></i> Django Admin
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            
+            <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown user-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="user-profile">
+                                <div class="user-avatar">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="user-info">
+                                    <span class="user-name">
+                                        {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
+                                    </span>
+                                    <span class="user-role badge-{{ user.get_actual_role }}">
+                                        {{ user.get_role_display_name }}
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/profile/">
+                                    <i class="bi bi-person"></i> Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/dashboard/">
+                                    <i class="bi bi-speedometer2"></i> Dashboard
+                                </a>
+                            </li>
+                            {% if user.is_admin_user %}
+                            <li>
+                                <a class="dropdown-item" href="/admin/">
+                                    <i class="bi bi-shield-lock"></i> Admin Panel
+                                </a>
+                            </li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="/logout/" class="d-inline w-100">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item logout-btn">
+                                        <i class="bi bi-box-arrow-right"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link btn-login" href="/login/">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Login</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn-register" href="/register/">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>Register</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .navbar {
+        background: linear-gradient(135deg, #1e3a8a 0%, #be185d 50%, #ec4899 100%);
+        padding: 0.8rem 0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .navbar.sticky-top {
+        transition: all 0.3s ease;
+    }
+
+    .navbar-brand {
+        padding: 0;
+        margin-right: 2rem;
+    }
+
+    .brand-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+    .brand-wrapper:hover {
+        background: rgba(255,255,255,0.2);
+        transform: scale(1.05);
+    }
+
+    .brand-icon {
+        font-size: 1.8rem;
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .brand-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        letter-spacing: 0.5px;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+        margin: 0 0.2rem;
+        border-radius: 10px;
+        color: rgba(255,255,255,0.9) !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .nav-link i {
+        font-size: 1.1rem;
+    }
+
+    .nav-link::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        transform: translateX(-50%);
+        transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.15);
+        color: white !important;
+        transform: translateY(-2px);
+    }
+
+    .nav-link:hover::before {
+        width: 80%;
+    }
+
+    .nav-link.active {
+        background: rgba(255,255,255,0.2);
+        color: white !important;
+    }
+
+    .dropdown-menu {
+        background: white;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        padding: 0.5rem;
+        margin-top: 0.5rem;
+        min-width: 220px;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.7rem 1rem;
+        border-radius: 10px;
+        color: #2c3e50;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .dropdown-item i {
+        font-size: 1.1rem;
+        width: 20px;
+    }
+
+    .dropdown-item:hover {
+        background: linear-gradient(135deg, #1e3a8a 0%, #be185d 100%);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .dropdown-divider {
+        margin: 0.5rem 0;
+        border-color: rgba(0,0,0,0.1);
+    }
+
+    .user-dropdown .nav-link {
+        padding: 0.4rem 1rem;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50px;
+    }
+
+    .user-dropdown .nav-link:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .user-avatar i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+
+    .user-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .user-role {
+        font-size: 0.65rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .badge-admin { 
+        background: #dc2626; 
+        color: white; 
+    }
+    
+    .badge-staff { 
+        background: #f59e0b; 
+        color: white; 
+    }
+    
+    .badge-student { 
+        background: #10b981; 
+        color: white; 
+    }
+
+    .btn-login {
+        background: rgba(255,255,255,0.1);
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 10px;
+    }
+
+    .btn-login:hover {
+        background: rgba(255,255,255,0.2);
+        border-color: rgba(255,255,255,0.5);
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border-radius: 10px;
+        color: white !important;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(255, 216, 155, 0.5);
+    }
+
+    .logout-btn {
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        color: #e74c3c;
+    }
+
+    .logout-btn:hover {
+        background: #e74c3c;
+        color: white;
+    }
+
+    @media (max-width: 991.98px) {
+        .navbar-nav {
+            padding: 1rem 0;
+        }
+
+        .nav-link {
+            padding: 0.8rem 1rem;
+            margin: 0.2rem 0;
+        }
+
+        .brand-wrapper {
+            padding: 0.4rem 0.8rem;
+        }
+
+        .brand-text {
+            font-size: 1.3rem;
+        }
+
+        .user-profile {
+            padding: 0.5rem 0;
+        }
+
+        .dropdown-menu {
+            margin-top: 0;
+            border-radius: 10px;
+        }
+    }
+
+    .navbar.scrolled {
+        padding: 0.5rem 0;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.4);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentUrl = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link:not(.dropdown-toggle)');
+        
+        navLinks.forEach(link => {
+            const linkHref = link.getAttribute('href');
+            if (linkHref && currentUrl === linkHref) {
+                link.classList.add('active');
+            }
+        });
+
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        const navLinksMobile = document.querySelectorAll('.navbar-nav .nav-link');
+        const navbarCollapse = document.querySelector('.navbar-collapse');
+        
+        navLinksMobile.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    navbarCollapse.classList.remove('show');
+                }
+            });
+        });
+    });
+</script>

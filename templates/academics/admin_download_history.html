@@ -1,0 +1,177 @@
+{% extends 'academics/base_academics.html' %}
+
+{% block academics_title %}Admin - Download History{% endblock %}
+
+{% block academics_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="mb-4">
+        <h2><i class="fas fa-chart-line me-2"></i>Download History - Admin View</h2>
+        <p class="text-muted">Monitor all user downloads across the platform</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h2 class="mb-0">{{ total_downloads }}</h2>
+                    <p class="mb-0">Total Downloads</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h2 class="mb-0">{{ this_month }}</h2>
+                    <p class="mb-0">This Month</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h2 class="mb-0">{{ today_count }}</h2>
+                    <p class="mb-0">Today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h2 class="mb-0">{{ unique_users }}</h2>
+                    <p class="mb-0">Unique Users</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Notes -->
+    {% if popular_notes %}
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-star me-2"></i>Most Downloaded Notes</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for note in popular_notes %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ note.title|truncatechars:40 }}</h6>
+                            <p class="text-muted mb-2">{{ note.subject.code }}</p>
+                            <span class="badge bg-primary">{{ note.download_count }} downloads</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Download History Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>All Downloads</h5>
+            <button class="btn btn-light btn-sm" onclick="exportToCSV()">
+                <i class="fas fa-download me-1"></i>Export CSV
+            </button>
+        </div>
+        <div class="card-body">
+            {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Note Title</th>
+                            <th>Subject</th>
+                            <th>Category</th>
+                            <th>Uploaded By</th>
+                            <th>Downloaded At</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for download in page_obj %}
+                        <tr>
+                            <td>{{ forloop.counter|add:page_obj.start_index|add:"-1" }}</td>
+                            <td>
+                                <strong>{{ download.user.username }}</strong><br>
+                                <small class="text-muted">{{ download.user.get_full_name|default:"-" }}</small>
+                            </td>
+                            <td>
+                                <a href="{% url 'academics:note_detail' download.note.id %}" class="text-decoration-none">
+                                    {{ download.note.title|truncatechars:50 }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ download.note.subject.code }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if download.note.category == 'lecture' %}primary{% elif download.note.category == 'exam' %}danger{% elif download.note.category == 'assignment' %}warning{% else %}secondary{% endif %}">
+                                    {{ download.note.get_category_display }}
+                                </span>
+                            </td>
+                            <td>{{ download.note.uploaded_by.username }}</td>
+                            <td>
+                                {{ download.downloaded_at|date:"M d, Y H:i" }}<br>
+                                <small class="text-muted">{{ download.downloaded_at|timesince }} ago</small>
+                            </td>
+                            <td>
+                                <code>{{ download.ip_address|default:"-" }}</code>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                <h4>No download history</h4>
+                <p class="text-muted">No downloads have been recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function exportToCSV() {
+    alert('CSV export feature will be implemented soon!');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends 'academics/base_academics.html' %}
+{% load static %}
+
+{% block academics_title %}Study Materials{% endblock %}
+
+{% block academics_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0"><i class="fas fa-book-open me-2"></i>Study Materials</h2>
+            <p class="text-muted mb-0">Browse and download academic resources</p>
+        </div>
+        {% if user.role in 'staff,admin' %}
+        <a href="{% url 'academics:upload_notes' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus-circle me-2"></i> Upload New
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="card filter-card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <!-- Search -->
+                <div class="col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="search" class="form-control search-box border-start-0" 
+                               placeholder="Search notes by title, description, or subject..." 
+                               value="{{ search_query }}">
+                    </div>
+                </div>
+                
+                <!-- Subject Filter -->
+                <div class="col-lg-2">
+                    <select name="subject" class="form-select">
+                        <option value="">All Subjects</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.code }}" {% if selected_subject == subject.code %}selected{% endif %}>
+                            {{ subject.code }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Category Filter -->
+                <div class="col-lg-2">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for value, label in category_choices %}
+                        <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Semester Filter -->
+                <div class="col-lg-2">
+                    <select name="semester" class="form-select">
+                        <option value="">All Semesters</option>
+                        {% for value, label in semester_choices %}
+                        <option value="{{ value }}" {% if selected_semester == value|stringformat:"s" %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Filter Button -->
+                <div class="col-lg-1">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Active Filters -->
+            {% if search_query or selected_subject or selected_category or selected_semester %}
+            <div class="mt-3">
+                <small class="text-muted me-2">Active filters:</small>
+                {% if search_query %}
+                <span class="badge bg-info me-2">
+                    Search: "{{ search_query }}" 
+                    <a href="?{% if selected_subject %}subject={{ selected_subject }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_semester %}semester={{ selected_semester }}&{% endif %}" class="text-white ms-1">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+                {% endif %}
+                {% if selected_subject %}
+                <span class="badge bg-primary me-2">
+                    Subject: {{ selected_subject }}
+                    <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_semester %}semester={{ selected_semester }}&{% endif %}" class="text-white ms-1">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+                {% endif %}
+                {% if selected_category %}
+                <span class="badge bg-warning text-dark me-2">
+                    Category: {{ selected_category|title }}
+                    <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if selected_subject %}subject={{ selected_subject }}&{% endif %}{% if selected_semester %}semester={{ selected_semester }}&{% endif %}" class="text-dark ms-1">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+                {% endif %}
+                {% if selected_semester %}
+                <span class="badge bg-success me-2">
+                    Semester: {{ selected_semester }}
+                    <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if selected_subject %}subject={{ selected_subject }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}" class="text-white ms-1">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+                {% endif %}
+                <a href="{% url 'academics:notes_list' %}" class="btn btn-sm btn-outline-secondary">
+                    Clear All
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Notes Grid -->
+    {% if page_obj.object_list %}
+    <div class="row">
+        {% for note in page_obj %}
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="card note-card h-100">
+                <!-- Category Badge -->
+                <span class="badge category-badge bg-{% if note.category == 'lecture' %}primary{% elif note.category == 'exam' %}danger{% elif note.category == 'assignment' %}warning{% elif note.category == 'tutorial' %}info{% else %}secondary{% endif %}">
+                    {{ note.get_category_display }}
+                </span>
+                
+                <div class="card-body">
+                    <!-- File Icon -->
+                    <div class="text-center mb-3">
+                        {% if note.get_file_extension == '.pdf' %}
+                        <i class="fas fa-file-pdf file-icon text-danger"></i>
+                        {% elif note.get_file_extension in '.doc,.docx' %}
+                        <i class="fas fa-file-word file-icon text-primary"></i>
+                        {% elif note.get_file_extension in '.ppt,.pptx' %}
+                        <i class="fas fa-file-powerpoint file-icon text-warning"></i>
+                        {% else %}
+                        <i class="fas fa-file-alt file-icon text-secondary"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Note Details -->
+                    <h5 class="card-title mb-2">{{ note.title|truncatechars:60 }}</h5>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-light text-dark mb-2">
+                            <i class="fas fa-book me-1"></i> {{ note.subject.code }}
+                        </span>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-calendar-alt me-1"></i> S{{ note.semester }}
+                        </span>
+                    </div>
+                    
+                    <p class="card-text text-muted small mb-3">
+                        {{ note.description|truncatechars:100|default:"No description provided." }}
+                    </p>
+                    
+                    <!-- Meta Info -->
+                    <div class="small text-muted mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-user me-1"></i> {{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}</span>
+                            <span><i class="fas fa-download me-1"></i> {{ note.downloads }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-calendar me-1"></i> {{ note.created_at|date:"M d, Y" }}</span>
+                            <span class="file-extension">{{ note.get_file_extension }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'academics:note_detail' note.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-info-circle me-1"></i> View Details
+                        </a>
+                        <a href="{% url 'academics:download_notes' note.id %}" class="btn download-btn btn-sm text-white">
+                            <i class="fas fa-download me-1"></i> Download
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Notes pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_subject %}&subject={{ selected_subject }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_subject %}&subject={{ selected_subject }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_subject %}&subject={{ selected_subject }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_subject %}&subject={{ selected_subject }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_subject %}&subject={{ selected_subject }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    <!-- Results Count -->
+    <div class="text-center text-muted mt-3">
+        Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} notes
+    </div>
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+            <h4>No notes found</h4>
+            <p class="text-muted">
+                {% if search_query or selected_subject or selected_category or selected_semester %}
+                Try changing your search criteria or 
+                <a href="{% url 'academics:notes_list' %}">view all notes</a>
+                {% else %}
+                No study materials available yet.
+                {% if user.role in 'staff,admin' %}
+                <br>
+                <a href="{% url 'academics:upload_notes' %}">Upload the first note</a>
+                {% endif %}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Applications - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-list-alt"></i> My Admission Applications</h2>
+                <a href="{% url 'admissions:apply_admission' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Application
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if applications %}
+                <div class="card shadow">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Application #</th>
+                                        <th>Course</th>
+                                        <th>Applied For</th>
+                                        <th>Submitted Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in applications %}
+                                    <tr>
+                                        <td><strong class="text-primary">{{ app.application_number }}</strong></td>
+                                        <td>
+                                            <strong>{{ app.course.code }}</strong><br>
+                                            <small class="text-muted">{{ app.course.name }}</small>
+                                        </td>
+                                        <td>{{ app.course.course_type|upper }}</td>
+                                        <td>
+                                            {% if app.submitted_at %}
+                                                {{ app.submitted_at|date:"d M, Y" }}<br>
+                                                <small class="text-muted">{{ app.submitted_at|time:"h:i A" }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Not submitted</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if app.status == 'draft' %}
+                                                <span class="badge bg-secondary">Draft</span>
+                                            {% elif app.status == 'submitted' %}
+                                                <span class="badge bg-primary">Submitted</span>
+                                            {% elif app.status == 'under_review' %}
+                                                <span class="badge bg-info">Under Review</span>
+                                            {% elif app.status == 'approved' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle"></i> Approved
+                                                </span>
+                                            {% elif app.status == 'rejected' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle"></i> Rejected
+                                                </span>
+                                            {% elif app.status == 'waiting_list' %}
+                                                <span class="badge bg-warning">Waiting List</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'admissions:track_admission_detail' app.id %}" 
+                                               class="btn btn-sm btn-info" title="View Details">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card text-center border-primary">
+                            <div class="card-body">
+                                <h3 class="text-primary">{{ applications|length }}</h3>
+                                <p class="mb-0">Total Applications</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-success">
+                            <div class="card-body">
+                                <h3 class="text-success">
+                                    {{ applications|dictsort:"status"|selectattr:"status","equalto","approved"|list|length }}
+                                </h3>
+                                <p class="mb-0">Approved</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-info">
+                            <div class="card-body">
+                                <h3 class="text-info">
+                                    {{ applications|dictsort:"status"|selectattr:"status","equalto","under_review"|list|length }}
+                                </h3>
+                                <p class="mb-0">Under Review</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-warning">
+                            <div class="card-body">
+                                <h3 class="text-warning">
+                                    {{ applications|dictsort:"status"|selectattr:"status","equalto","submitted"|list|length }}
+                                </h3>
+                                <p class="mb-0">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card shadow">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                        <h4>No Applications Yet</h4>
+                        <p class="text-muted">You haven't submitted any applications yet.</p>
+                        <a href="{% url 'admissions:apply_admission' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus"></i> Submit Your First Application
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Courses - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="mb-4">Available Courses</h2>
+    
+    {% if courses %}
+    <div class="row">
+        {% for course in courses %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ course.name }}</h5>
+                    <p class="text-muted small mb-3">Course Code: {{ course.code }}</p>
+                    <p class="card-text">{{ course.description|truncatewords:30 }}</p>
+                </div>
+                <div class="card-footer bg-white">
+                    <ul class="list-unstyled small mb-3">
+                        <li><i class="bi bi-clock"></i> <strong>Duration:</strong> {{ course.duration }}</li>
+                        <li><i class="bi bi-currency-rupee"></i> <strong>Fees:</strong> ₹{{ course.fees }}</li>
+                        <li><i class="bi bi-person-check"></i> <strong>Available Seats:</strong> 
+                            <!-- Use seats_available which we added in the view -->
+                            {{ course.seats_available|default:50 }}
+                        </li>
+                    </ul>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admissions:course_detail' course.pk %}" class="btn btn-sm btn-outline-primary">
+                            View Details
+                        </a>
+                        <a href="{% url 'admissions:submit_form' %}" class="btn btn-sm btn-primary">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No courses available at the moment.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

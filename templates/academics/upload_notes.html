@@ -1,0 +1,146 @@
+{% extends 'academics/base_academics.html' %}
+{% load crispy_forms_tags %}
+
+{% block academics_title %}Upload Notes{% endblock %}
+
+{% block academics_content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2><i class="fas fa-cloud-upload-alt me-2"></i>Upload Study Material</h2>
+        <p class="text-muted">Share academic resources with students</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-upload me-2"></i>Upload Form</h5>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                {{ form.title|as_crispy_field }}
+                            </div>
+                            
+                            <div class="col-md-12 mb-3">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.category|as_crispy_field }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.semester|as_crispy_field }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.year|as_crispy_field }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.file|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="card border-primary mb-4">
+                            <div class="card-header bg-primary bg-opacity-10 border-primary">
+                                <h6 class="mb-0 text-primary">
+                                    <i class="fas fa-book me-1"></i> Subject Information
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.subject_name|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="filePreview" class="mb-4" style="display: none;">
+                            <h6>File Preview:</h6>
+                            <div class="border rounded p-3 bg-light">
+                                <div id="previewContent"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mb-4">
+                            <h6><i class="fas fa-info-circle me-2"></i>Upload Guidelines</h6>
+                            <ul class="mb-0 small">
+                                <li>Maximum file size: 10MB</li>
+                                <li>Allowed formats: PDF, DOC, DOCX, PPT, PPTX, TXT</li>
+                                <li>Enter a descriptive subject name</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'academics:notes_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload me-2"></i> Upload Note
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('id_file');
+        const previewDiv = document.getElementById('filePreview');
+        const previewContent = document.getElementById('previewContent');
+        
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    previewDiv.style.display = 'block';
+                    
+                    if (file.type === 'application/pdf') {
+                        previewContent.innerHTML = `
+                            <div class="text-center">
+                                <i class="fas fa-file-pdf fa-3x text-danger mb-2"></i>
+                                <p class="mb-1">${file.name}</p>
+                                <p class="text-muted small">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                        `;
+                    } else if (file.type.includes('word') || file.type.includes('doc')) {
+                        previewContent.innerHTML = `
+                            <div class="text-center">
+                                <i class="fas fa-file-word fa-3x text-primary mb-2"></i>
+                                <p class="mb-1">${file.name}</p>
+                                <p class="text-muted small">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                        `;
+                    } else if (file.type.includes('powerpoint') || file.type.includes('ppt')) {
+                        previewContent.innerHTML = `
+                            <div class="text-center">
+                                <i class="fas fa-file-powerpoint fa-3x text-warning mb-2"></i>
+                                <p class="mb-1">${file.name}</p>
+                                <p class="text-muted small">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                        `;
+                    } else {
+                        previewContent.innerHTML = `
+                            <div class="text-center">
+                                <i class="fas fa-file fa-3x text-muted mb-2"></i>
+                                <p class="mb-1">${file.name}</p>
+                                <p class="text-muted small">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                        `;
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

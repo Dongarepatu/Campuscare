@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Details - CampusCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <!-- Role-Based Alert -->
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-person-badge"></i>
+        <strong>Permissions:</strong>
+        {% if user_role == 'admin' %}
+        You have <span class="badge bg-danger">Admin</span> privileges. You can update application status.
+        {% elif user_role == 'staff' %}
+        You have <span class="badge bg-warning">Staff</span> privileges. You can only view applications.
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Application Header -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3>Application {{ application.id }}</h3>
+                            <p class="text-muted mb-0">Submitted on {{ application.application_date|date:"d M Y, h:i A" }}</p>
+                        </div>
+                        <span class="badge {{ application.get_status_badge_class }} p-2 fs-6">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Student Name</p>
+                            <p class="fw-bold">{{ application.student_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Father's Name</p>
+                            <p class="fw-bold">{{ application.father_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Mother's Name</p>
+                            <p class="fw-bold">{{ application.mother_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Date of Birth</p>
+                            <p class="fw-bold">{{ application.date_of_birth|date:"d M Y" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Gender</p>
+                            <p class="fw-bold">{{ application.get_gender_display }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-telephone"></i> Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Email</p>
+                            <p class="fw-bold">{{ application.email }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Phone</p>
+                            <p class="fw-bold">{{ application.phone }}</p>
+                        </div>
+                        {% if application.alternate_phone %}
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Alternate Phone</p>
+                            <p class="fw-bold">{{ application.alternate_phone }}</p>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-12 mb-3">
+                            <p class="text-muted mb-1 small">Address</p>
+                            <p class="fw-bold">{{ application.address }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <p class="text-muted mb-1 small">City</p>
+                            <p class="fw-bold">{{ application.city }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <p class="text-muted mb-1 small">State</p>
+                            <p class="fw-bold">{{ application.state }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <p class="text-muted mb-1 small">Pincode</p>
+                            <p class="fw-bold">{{ application.pincode }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-book"></i> Academic Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <p class="text-muted mb-1 small">Course Applied For</p>
+                            <p class="fw-bold">{{ application.course.name }} ({{ application.course.code }})</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Previous Qualification</p>
+                            <p class="fw-bold">{{ application.previous_qualification }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Board/University</p>
+                            <p class="fw-bold">{{ application.board_university }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Year of Passing</p>
+                            <p class="fw-bold">{{ application.passing_year }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted mb-1 small">Marks Obtained</p>
+                            <p class="fw-bold">{{ application.marks_obtained }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mb-4">
+                <a href="{% url 'admissions:all_applications' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+                <button onclick="window.print()" class="btn btn-outline-secondary">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar - Status Update (Admin only) -->
+        <div class="col-lg-4">
+            {% if user_role == 'admin' %}
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> Update Status</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Quick Actions -->
+                    <div class="mb-3">
+                        <h6 class="mb-2">Quick Actions:</h6>
+                        <div class="d-grid gap-2">
+                            {% if application.status != 'approved' %}
+                            <a href="{% url 'admissions:quick_approve' application.pk %}" 
+                               class="btn btn-success"
+                               onclick="return confirm('Are you sure you want to APPROVE this application?')">
+                                <i class="bi bi-check-circle"></i> Quick Approve
+                            </a>
+                            {% endif %}
+                            
+                            {% if application.status != 'rejected' %}
+                            <a href="{% url 'admissions:quick_reject' application.pk %}" 
+                               class="btn btn-danger"
+                               onclick="return confirm('Are you sure you want to REJECT this application?')">
+                                <i class="bi bi-x-circle"></i> Quick Reject
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mb-2">Or Update Manually:</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                {{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="text-danger small">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                                {{ form.remarks.label }}
+                            </label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                            <div class="text-danger small">{{ form.remarks.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Add any feedback or comments for the applicant</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-circle"></i> Update Application
+                        </button>
+                    </form>
+
+                    <hr>
+
+                    <!-- Additional Info -->
+                    <div class="small">
+                        <p class="mb-2"><strong>Last Updated:</strong><br>
+                            {{ application.updated_at|date:"d M Y, h:i A" }}
+                        </p>
+                        {% if application.reviewed_by %}
+                        <p class="mb-2"><strong>Reviewed By:</strong><br>
+                            {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}
+                        </p>
+                        {% endif %}
+                        {% if application.user %}
+                        <p class="mb-0"><strong>User Account:</strong><br>
+                            {{ application.user.email }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Staff view - Read-only information -->
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-eye"></i> View Only</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Note:</strong> Only administrators can update application status. 
+                        You can view the application details but cannot make changes.
+                    </div>
+                    
+                    <hr>
+
+                    <!-- Read-only Status Information -->
+                    <h6 class="mb-2">Application Details:</h6>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1 small">Status</p>
+                        <p class="fw-bold">{{ application.get_status_display }}</p>
+                    </div>
+
+                    {% if application.remarks %}
+                    <div class="mb-3">
+                        <p class="text-muted mb-1 small">Remarks</p>
+                        <p class="fw-bold">{{ application.remarks }}</p>
+                    </div>
+                    {% endif %}
+
+                    <hr>
+
+                    <!-- Additional Info -->
+                    <div class="small">
+                        <p class="mb-2"><strong>Last Updated:</strong><br>
+                            {{ application.updated_at|date:"d M Y, h:i A" }}
+                        </p>
+                        {% if application.reviewed_by %}
+                        <p class="mb-2"><strong>Reviewed By:</strong><br>
+                            {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}
+                        </p>
+                        {% endif %}
+                        {% if application.user %}
+                        <p class="mb-0"><strong>User Account:</strong><br>
+                            {{ application.user.email }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .sticky-top, .card-header, .alert {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

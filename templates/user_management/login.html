@@ -1,0 +1,513 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - CampusCare{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="container py-5 position-relative">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card login-card animate__animated animate__fadeInUp">
+                    <div class="card-header gradient-header text-white text-center py-5 position-relative overflow-hidden">
+                        <div class="header-glow"></div>
+                        <h3 class="mb-0 hero-title">
+                            <i class="bi bi-box-arrow-in-right me-2 pulse-icon"></i>Welcome Back
+                        </h3>
+                        <p class="mb-0 mt-3 subtitle fade-in">Sign in to your CampusCare account</p>
+                    </div>
+                    
+                    <div class="card-body p-4 p-sm-5">
+                        <form method="post" novalidate class="needs-validation">
+                            {% csrf_token %}
+                            
+                            {% if messages %}
+                            <div class="alert alert-danger shake alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {% for message in messages %}
+                                    {{ message }}
+                                {% endfor %}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endif %}
+
+                            <div class="mb-4 input-group-wrapper">
+                                <label for="username" class="form-label fw-semibold animated-label">
+                                    <i class="bi bi-person me-2 text-gradient-primary"></i>Username
+                                </label>
+                                <div class="input-group input-field hover-lift">
+                                    <span class="input-group-text bg-gradient-light">
+                                        <i class="bi bi-person text-primary"></i>
+                                    </span>
+                                    <input type="text" 
+                                           name="username" 
+                                           id="username" 
+                                           class="form-control glow-input" 
+                                           placeholder="Enter your username"
+                                           required
+                                           autofocus>
+                                    <div class="input-underline"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 input-group-wrapper">
+                                <label for="password" class="form-label fw-semibold animated-label">
+                                    <i class="bi bi-lock me-2 text-gradient-primary"></i>Password
+                                </label>
+                                <div class="input-group input-field hover-lift">
+                                    <span class="input-group-text bg-gradient-light">
+                                        <i class="bi bi-lock text-primary"></i>
+                                    </span>
+                                    <input type="password" 
+                                           name="password" 
+                                           id="password" 
+                                           class="form-control glow-input" 
+                                           placeholder="Enter your password"
+                                           required>
+                                    <button type="button" class="input-group-text toggle-password btn-no-border" 
+                                            data-target="password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <div class="input-underline"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 form-check custom-checkbox">
+                                <input type="checkbox" class="form-check-input checkbox-glow" id="rememberMe" name="remember_me">
+                                <label class="form-check-label slide-in" for="rememberMe">
+                                    Remember me
+                                </label>
+                            </div>
+
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn gradient-btn btn-lg py-4 fw-semibold ripple-btn">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                                    <div class="btn-ripple"></div>
+                                </button>
+                            </div>
+
+                            <div class="text-center">
+                                <a href="#" class="text-decoration-none link-glow">
+                                    <i class="bi bi-key me-1"></i>Forgot your password?
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="card-footer text-center py-4 gradient-footer">
+                        <p class="mb-3 fw-semibold">
+                            Don't have an account? 
+                            <a href="{% url 'user_management:register' %}" class="text-gradient fw-bold text-decoration-none link-hover">
+                                Register as Student, Staff, or Admin 
+                            </a>
+                        </p>
+                        <div class="mt-3 pt-3 border-top border-light">
+                            <p class="text-light small mb-0 fade-in-delay">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Staff members: Use the credentials provided by your administrator.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --accent-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+    --glow-primary: 0 0 20px rgba(102, 126, 234, 0.4);
+    --glow-secondary: 0 0 20px rgba(245, 87, 108, 0.4);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.login-container {
+    position: relative;
+    min-height: 100vh;
+}
+
+.floating-shapes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    animation: float 20s infinite linear;
+}
+
+.shape-1 {
+    width: 80px;
+    height: 80px;
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.shape-2 {
+    width: 120px;
+    height: 120px;
+    top: 60%;
+    right: 15%;
+    animation-delay: -7s;
+}
+
+.shape-3 {
+    width: 60px;
+    height: 60px;
+    bottom: 20%;
+    left: 20%;
+    animation-delay: -14s;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+    100% { transform: translateY(0px) rotate(360deg); }
+}
+
+.login-card {
+    border: none;
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    background: hsl(0, 15%, 83%);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.gradient-header {
+    background: var(--primary-gradient);
+    position: relative;
+}
+
+.header-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: var(--secondary-gradient);
+    opacity: 0.3;
+    border-radius: 50%;
+    animation: glowPulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse {
+    0% { transform: scale(1); opacity: 0.3; }
+    100% { transform: scale(1.1); opacity: 0.5; }
+}
+
+.pulse-icon {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.hero-title {
+    font-weight: 700;
+    font-size: 2rem;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.text-gradient-primary {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.input-group-wrapper {
+    position: relative;
+}
+
+.input-field {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.glow-input:focus {
+    box-shadow: var(--glow-primary);
+    border-color: transparent;
+}
+
+.input-group-text {
+    border: none;
+    background: rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(10px);
+}
+
+.bg-gradient-light {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(248,250,252,0.9)) !important;
+}
+
+.toggle-password {
+    background: var(--secondary-gradient) !important;
+    color: white !important;
+    border-left: 1px solid rgba(255,255,255,0.2) !important;
+    transition: all 0.3s ease;
+}
+
+.toggle-password:hover {
+    transform: scale(1.05);
+    box-shadow: var(--glow-secondary);
+}
+
+.input-underline {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary-gradient);
+    transition: width 0.3s ease;
+}
+
+.input-field:focus-within .input-underline {
+    width: 100%;
+}
+
+.checkbox-glow:checked {
+    box-shadow: var(--glow-primary);
+    filter: hue-rotate(200deg);
+}
+
+.gradient-btn {
+    background: var(--accent-gradient);
+    border: none;
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.gradient-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px rgba(250, 112, 154, 0.4);
+}
+
+.btn-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: scale(0);
+    animation: ripple 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+.gradient-footer {
+    background: rgba(102, 126, 234, 0.1);
+    border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.link-glow {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.link-glow:hover {
+    color: #fa709a !important;
+    text-shadow: 0 0 10px rgba(250, 112, 154, 0.5);
+}
+
+.link-hover::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -2px;
+    left: 50%;
+    background: var(--accent-gradient);
+    transition: all 0.3s ease;
+}
+
+.link-hover:hover::after {
+    width: 100%;
+    left: 0;
+}
+
+.animated-label {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.input-field:focus-within .animated-label {
+    transform: translateY(-5px);
+    font-size: 0.85rem;
+    color: #fa709a;
+}
+
+.shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out;
+}
+
+.fade-in-delay {
+    animation: fadeIn 0.8s ease-out 0.2s both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in {
+    transition: all 0.3s ease;
+}
+
+.checkbox-glow:checked + .slide-in {
+    color: #fa709a;
+    transform: translateX(5px);
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 1.5rem;
+    }
+    
+    .login-card {
+        margin: 1rem;
+    }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility with animation
+    const toggleButtons = document.querySelectorAll('.toggle-password');
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('data-target');
+            const passwordInput = document.getElementById(targetId);
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    });
+
+    // Ripple effect for button
+    const rippleBtns = document.querySelectorAll('.ripple-btn');
+    rippleBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = this.querySelector('.btn-ripple');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.remove('btn-ripple');
+            void ripple.offsetWidth;
+            ripple.classList.add('btn-ripple');
+        });
+    });
+
+    // Form submission with loading state
+    const form = document.querySelector('form');
+    const submitButton = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function() {
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="bi bi-hourglass-split me-2 spinner"></i>Signing In...';
+        
+        // Add loading animation
+        submitButton.classList.add('animate__animated', 'animate__pulse');
+    });
+
+    // Input focus animations
+    const inputs = document.querySelectorAll('.glow-input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.parentElement.classList.add('animate__animated', 'animate__pulse');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.parentElement.classList.remove('animate__animated', 'animate__pulse');
+        });
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,311 @@
+{% extends 'library/base.html' %}
+{% load static %}
+
+{% block title %}Seat Map - Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .library-layout {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .layout-sidebar {
+        flex: 0 0 300px;
+    }
+    
+    .layout-main {
+        flex: 1;
+    }
+    
+    @media (max-width: 992px) {
+        .library-layout {
+            flex-direction: column;
+        }
+        .layout-sidebar {
+            flex: 0 0 auto;
+        }
+    }
+    
+    .section-title {
+        color: #495057;
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .zone-section {
+        margin-bottom: 30px;
+    }
+    
+    .zone-title {
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #343a40;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-3">
+                <i class="bi bi-map"></i> Interactive Seat Map
+            </h2>
+            <p class="text-muted">Click on available seats to book instantly</p>
+        </div>
+    </div>
+
+    <div class="library-layout">
+        <!-- Main Seat Map -->
+        <div class="layout-main">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-grid-3x3"></i> Library Floor Plan
+                        </div>
+                        <div>
+                            <span id="selected-date-display">
+                                {% now "F j, Y" %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Library Entrance -->
+                    <div class="text-center mb-4">
+                        <div class="entrance-area p-3 bg-light rounded">
+                            <i class="bi bi-door-open display-4 text-primary"></i>
+                            <h5 class="mt-2">Library Entrance</h5>
+                            <p class="text-muted mb-0">Information Desk & Check-in</p>
+                        </div>
+                    </div>
+
+                    <!-- Silent Zone -->
+                    <div class="zone-section">
+                        <h4 class="zone-title text-primary">
+                            <i class="bi bi-volume-mute"></i> Silent Zone (S-01 to S-10)
+                        </h4>
+                        <div class="seat-map-grid">
+                            {% for seat in seat_groups.SILENT %}
+                            <div class="seat-map-item 
+                                {% if not seat.is_available %}in-use
+                                {% else %}available{% endif %}"
+                                onclick="selectSeat('{{ seat.id }}', '{{ seat.seat_number }}')"
+                                data-bs-toggle="tooltip" 
+                                title="Seat {{ seat.seat_number }} - Silent Zone">
+                                {{ seat.seat_number }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Group Study Zone -->
+                    <div class="zone-section">
+                        <h4 class="zone-title text-success">
+                            <i class="bi bi-people"></i> Group Study (G-01 to G-10)
+                        </h4>
+                        <div class="seat-map-grid">
+                            {% for seat in seat_groups.GROUP %}
+                            <div class="seat-map-item 
+                                {% if not seat.is_available %}in-use
+                                {% else %}available{% endif %}"
+                                onclick="selectSeat('{{ seat.id }}', '{{ seat.seat_number }}')"
+                                data-bs-toggle="tooltip" 
+                                title="Seat {{ seat.seat_number }} - Group Study">
+                                {{ seat.seat_number }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Computer Zone -->
+                    <div class="zone-section">
+                        <h4 class="zone-title text-warning">
+                            <i class="bi bi-laptop"></i> Computer Stations (C-01 to C-10)
+                        </h4>
+                        <div class="seat-map-grid">
+                            {% for seat in seat_groups.COMPUTER %}
+                            <div class="seat-map-item 
+                                {% if not seat.is_available %}in-use
+                                {% else %}available{% endif %}"
+                                onclick="selectSeat('{{ seat.id }}', '{{ seat.seat_number }}')"
+                                data-bs-toggle="tooltip" 
+                                title="Seat {{ seat.seat_number }} - Computer Station">
+                                {{ seat.seat_number }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- General Zone -->
+                    <div class="zone-section">
+                        <h4 class="zone-title text-secondary">
+                            <i class="bi bi-book"></i> General Seating (GN-01 to GN-10)
+                        </h4>
+                        <div class="seat-map-grid">
+                            {% for seat in seat_groups.GENERAL %}
+                            <div class="seat-map-item 
+                                {% if not seat.is_available %}in-use
+                                {% else %}available{% endif %}"
+                                onclick="selectSeat('{{ seat.id }}', '{{ seat.seat_number }}')"
+                                data-bs-toggle="tooltip" 
+                                title="Seat {{ seat.seat_number }} - General">
+                                {{ seat.seat_number }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="layout-sidebar">
+            <!-- Quick Book -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-lightning"></i> Quick Booking
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="quick-date" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="quick-date" 
+                               value="{{ today|date:'Y-m-d' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="quick-time" class="form-label">Time Slot</label>
+                        <select class="form-select" id="quick-time">
+                            <option value="08:00">8:00 AM - 10:00 AM</option>
+                            <option value="10:00">10:00 AM - 12:00 PM</option>
+                            <option value="12:00">12:00 PM - 2:00 PM</option>
+                            <option value="14:00">2:00 PM - 4:00 PM</option>
+                            <option value="16:00">4:00 PM - 6:00 PM</option>
+                            <option value="18:00">6:00 PM - 8:00 PM</option>
+                            <option value="20:00">8:00 PM - 10:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quick-seat" class="form-label">Selected Seat</label>
+                        <input type="text" class="form-control" id="quick-seat" 
+                               placeholder="Click on a seat" readonly>
+                    </div>
+                    <button class="btn btn-success w-100" onclick="quickBook()">
+                        <i class="bi bi-check-circle"></i> Quick Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-info-circle"></i> Map Legend
+                </div>
+                <div class="card-body">
+                    <div class="legend-item mb-2">
+                        <div class="seat-map-item available" style="width: 30px; height: 30px;"></div>
+                        <span class="ms-2">Available Seat</span>
+                    </div>
+                    <div class="legend-item mb-2">
+                        <div class="seat-map-item in-use" style="width: 30px; height: 30px;"></div>
+                        <span class="ms-2">Currently in Use</span>
+                    </div>
+                    <div class="legend-item mb-2">
+                        <div class="seat-map-item booked" style="width: 30px; height: 30px;"></div>
+                        <span class="ms-2">Booked/Reserved</span>
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <i class="bi bi-mouse"></i> Click on available seats to select
+                    </small>
+                </div>
+            </div>
+
+            <!-- Library Info -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-building"></i> Library Information
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-geo-alt text-primary"></i>
+                            <strong>Location:</strong> Main Building, 1st Floor
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-clock text-primary"></i>
+                            <strong>Hours:</strong> 8:00 AM - 10:00 PM
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-telephone text-primary"></i>
+                            <strong>Contact:</strong> (123) 456-7890
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-person text-primary"></i>
+                            <strong>Librarian:</strong> Ms. Smith
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedSeatId = null;
+let selectedSeatNumber = null;
+
+function selectSeat(seatId, seatNumber) {
+    selectedSeatId = seatId;
+    selectedSeatNumber = seatNumber;
+    
+    // Update quick booking form
+    document.getElementById('quick-seat').value = seatNumber;
+    
+    // Highlight selected seat
+    const allSeats = document.querySelectorAll('.seat-map-item');
+    allSeats.forEach(seat => seat.classList.remove('selected'));
+    
+    const selectedElement = document.querySelector(`[onclick*="${seatId}"]`);
+    if (selectedElement && !selectedElement.classList.contains('in-use') && !selectedElement.classList.contains('booked')) {
+        selectedElement.classList.add('selected');
+        selectedElement.style.boxShadow = '0 0 0 3px #28a745';
+    }
+}
+
+function quickBook() {
+    if (!selectedSeatId) {
+        alert('Please select a seat first!');
+        return;
+    }
+    
+    const date = document.getElementById('quick-date').value;
+    const time = document.getElementById('quick-time').value;
+    
+    // Redirect to booking page with parameters
+    window.location.href = `/library/book/?seat_id=${selectedSeatId}&date=${date}&time=${time}`;
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('quick-date').value = today;
+    document.getElementById('quick-date').min = today;
+    
+    // Set max date to 7 days from today
+    const maxDate = new Date();
+    maxDate.setDate(maxDate.getDate() + 7);
+    document.getElementById('quick-date').max = maxDate.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

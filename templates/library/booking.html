@@ -1,0 +1,338 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Book Seat - Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="mb-4 text-center">
+                <i class="bi bi-calendar-plus"></i> Book Library Seat
+            </h2>
+            
+            <!-- Info Cards -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h5><i class="bi bi-info-circle text-primary"></i> Booking Rules</h5>
+                            <ul class="list-unstyled mb-0">
+                                <li><i class="bi bi-check-circle text-success"></i> Max 4 hours per booking</li>
+                                <li><i class="bi bi-check-circle text-success"></i> Book up to 7 days ahead</li>
+                                <li><i class="bi bi-check-circle text-success"></i> Check-in within 30 min</li>
+                                <li><i class="bi bi-check-circle text-success"></i> Cancel 1 hour before</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-info">
+                        <div class="card-body">
+                            <h5><i class="bi bi-clock text-info"></i> Current Limits</h5>
+                            <ul class="list-unstyled mb-0">
+                                <li><i class="bi bi-clock"></i> Hours: 8 AM - 10 PM</li>
+                                <li><i class="bi bi-person"></i> One active booking</li>
+                                <li><i class="bi bi-calendar-x"></i> 3 no-shows = 1 week ban</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <form method="post" novalidate class="needs-validation">
+                {% csrf_token %}
+                
+                <!-- Student Information Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Student Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.student_name.id_for_label }}" class="form-label">
+                                    <i class="bi bi-person"></i> Full Name *
+                                </label>
+                                {{ form.student_name }}
+                                {% if form.student_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.student_name.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.student_class.id_for_label }}" class="form-label">
+                                    <i class="bi bi-mortarboard"></i> Class/Program *
+                                </label>
+                                {{ form.student_class }}
+                                {% if form.student_class.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.student_class.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.roll_number.id_for_label }}" class="form-label">
+                                    <i class="bi bi-hash"></i> Roll Number *
+                                </label>
+                                {{ form.roll_number }}
+                                {% if form.roll_number.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.roll_number.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Details Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Booking Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.seat.id_for_label }}" class="form-label">
+                                    <i class="bi bi-chair"></i> Select Seat *
+                                </label>
+                                {{ form.seat }}
+                                {% if form.seat.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.seat.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar"></i> Date *
+                                </label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.date.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.start_time.id_for_label }}" class="form-label">
+                                    <i class="bi bi-clock"></i> Start Time *
+                                </label>
+                                {{ form.start_time }}
+                                {% if form.start_time.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.start_time.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.end_time.id_for_label }}" class="form-label">
+                                    <i class="bi bi-clock"></i> End Time *
+                                </label>
+                                {{ form.end_time }}
+                                {% if form.end_time.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.end_time.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Maximum 4 hours</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.booking_type.id_for_label }}" class="form-label">
+                                    <i class="bi bi-bookmark"></i> Purpose *
+                                </label>
+                                {{ form.booking_type }}
+                                {% if form.booking_type.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.booking_type.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.book_taken.id_for_label }}" class="form-label">
+                                    <i class="bi bi-book"></i> Book to Borrow
+                                </label>
+                                {{ form.book_taken }}
+                                {% if form.book_taken.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.book_taken.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Optional</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.purpose.id_for_label }}" class="form-label">
+                                <i class="bi bi-pencil"></i> Additional Notes
+                            </label>
+                            {{ form.purpose }}
+                            {% if form.purpose.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.purpose.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Summary Card -->
+                <div class="card mb-4 border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-receipt"></i> Booking Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Student:</strong> <span id="summary-name">-</span></p>
+                                <p class="mb-2"><strong>Class:</strong> <span id="summary-class">-</span></p>
+                                <p class="mb-2"><strong>Roll No:</strong> <span id="summary-roll">-</span></p>
+                                <p class="mb-2"><strong>Seat:</strong> <span id="summary-seat">-</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Date:</strong> <span id="summary-date">-</span></p>
+                                <p class="mb-2"><strong>Time:</strong> <span id="summary-time">-</span></p>
+                                <p class="mb-2"><strong>Duration:</strong> <span id="summary-duration">-</span></p>
+                                <p class="mb-2"><strong>Purpose:</strong> <span id="summary-purpose">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'library:seat_availability' %}" class="btn btn-secondary me-md-2">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-circle"></i> Confirm Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update summary in real-time
+function updateSummary() {
+    // Student info
+    const studentName = document.getElementById('id_student_name');
+    const studentClass = document.getElementById('id_student_class');
+    const rollNumber = document.getElementById('id_roll_number');
+    
+    if (studentName.value) document.getElementById('summary-name').textContent = studentName.value;
+    if (studentClass.value) document.getElementById('summary-class').textContent = studentClass.value;
+    if (rollNumber.value) document.getElementById('summary-roll').textContent = rollNumber.value;
+    
+    // Seat
+    const seatSelect = document.getElementById('id_seat');
+    if (seatSelect.value) {
+        const selectedOption = seatSelect.options[seatSelect.selectedIndex];
+        document.getElementById('summary-seat').textContent = selectedOption.text;
+    }
+    
+    // Date
+    const dateInput = document.getElementById('id_date');
+    if (dateInput.value) {
+        const date = new Date(dateInput.value);
+        document.getElementById('summary-date').textContent = date.toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    }
+    
+    // Time and duration
+    const startTime = document.getElementById('id_start_time');
+    const endTime = document.getElementById('id_end_time');
+    if (startTime.value && endTime.value) {
+        document.getElementById('summary-time').textContent = 
+            `${formatTime(startTime.value)} - ${formatTime(endTime.value)}`;
+        document.getElementById('summary-duration').textContent = 
+            calculateDuration(startTime.value, endTime.value);
+    }
+    
+    // Purpose
+    const bookingType = document.getElementById('id_booking_type');
+    if (bookingType.value) {
+        document.getElementById('summary-purpose').textContent = 
+            bookingType.options[bookingType.selectedIndex].text;
+    }
+}
+
+function formatTime(timeString) {
+    const [hours, minutes] = timeString.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+    return `${hour12}:${minutes} ${ampm}`;
+}
+
+function calculateDuration(startTime, endTime) {
+    const [startHour, startMinute] = startTime.split(':').map(Number);
+    const [endHour, endMinute] = endTime.split(':').map(Number);
+    
+    const startTotal = startHour * 60 + startMinute;
+    const endTotal = endHour * 60 + endMinute;
+    const durationMinutes = endTotal - startTotal;
+    
+    const hours = Math.floor(durationMinutes / 60);
+    const minutes = durationMinutes % 60;
+    
+    if (hours === 0) return `${minutes} minutes`;
+    if (minutes === 0) return `${hours} hour${hours > 1 ? 's' : ''}`;
+    return `${hours} hour${hours > 1 ? 's' : ''} ${minutes} minutes`;
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Add event listeners
+    const formInputs = document.querySelectorAll('input, select, textarea');
+    formInputs.forEach(input => {
+        input.addEventListener('change', updateSummary);
+        input.addEventListener('input', updateSummary);
+    });
+    
+    // Set default date
+    const today = new Date().toISOString().split('T')[0];
+    const maxDate = new Date();
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    const dateInput = document.getElementById('id_date');
+    dateInput.value = today;
+    dateInput.min = today;
+    dateInput.max = maxDate.toISOString().split('T')[0];
+    
+    // Set default times
+    const now = new Date();
+    let startHour = now.getHours() + 1;
+    if (startHour < 8) startHour = 8;
+    if (startHour > 21) {
+        dateInput.value = new Date(now.setDate(now.getDate() + 1)).toISOString().split('T')[0];
+        startHour = 8;
+    }
+    
+    const startTimeInput = document.getElementById('id_start_time');
+    startTimeInput.value = `${startHour.toString().padStart(2, '0')}:00`;
+    
+    const endTimeInput = document.getElementById('id_end_time');
+    endTimeInput.value = `${(startHour + 2).toString().padStart(2, '0')}:00`;
+    
+    updateSummary();
+});
+</script>
+{% endblock %}

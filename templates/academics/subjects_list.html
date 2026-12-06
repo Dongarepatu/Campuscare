@@ -1,0 +1,141 @@
+<!-- apps/academics/templates/academics/subjects_list.html - SIMPLIFIED -->
+{% extends 'academics/base_academics.html' %}
+
+{% block academics_title %}Subjects{% endblock %}
+
+{% block academics_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="mb-4">
+        <h2><i class="fas fa-list-alt me-2"></i>Subjects</h2>
+        <p class="text-muted">Browse all subjects and their study materials</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ subjects.count }}</h3>
+                    <p class="mb-0">Subjects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ total_notes }}</h3>
+                    <p class="mb-0">Total Notes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <a href="{% url 'academics:upload_notes' %}" class="text-white text-decoration-none">
+                        <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Upload</h4>
+                        <p class="mb-0">Add New Note</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Subjects Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-book me-2"></i>All Subjects</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Subject Name</th>
+                            <th>Notes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subject in subjects %}
+                        <tr>
+                            <td>
+                                <strong>{{ subject.code }}</strong>
+                            </td>
+                            <td>{{ subject.name }}</td>
+                            <td>
+                                {% if subject.notes_count > 0 %}
+                                <span class="badge bg-success">{{ subject.notes_count }} notes</span>
+                                {% else %}
+                                <span class="badge bg-secondary">No notes</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'academics:notes_list' %}?subject={{ subject.code }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i> View Notes
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                                <h4>No subjects found</h4>
+                                <p class="text-muted">Subjects will appear when notes are uploaded.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subjects Grid View -->
+    <div class="row mt-4">
+        {% for subject in subjects %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ subject.code }}</h5>
+                        <span class="badge bg-info">{{ subject.notes_count }} notes</span>
+                    </div>
+                    
+                    <h4 class="card-title">{{ subject.name }}</h4>
+                    
+                    {% if subject.description %}
+                    <p class="card-text text-muted small">{{ subject.description|truncatechars:120 }}</p>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <h6>Recent Notes:</h6>
+                        <ul class="list-unstyled">
+                            {% for note in subject.notes.all|slice:":3" %}
+                            <li class="mb-2">
+                                <a href="{% url 'academics:note_detail' note.id %}" class="text-decoration-none">
+                                    <i class="fas fa-file me-1 text-primary"></i>
+                                    {{ note.title|truncatechars:40 }}
+                                </a>
+                                <small class="text-muted d-block">{{ note.get_category_display }}</small>
+                            </li>
+                            {% empty %}
+                            <li class="text-muted">No notes available</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'academics:notes_list' %}?subject={{ subject.code }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-search me-1"></i> View All Notes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

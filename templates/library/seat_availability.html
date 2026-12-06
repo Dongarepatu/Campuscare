@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Library Seat Availability</h2>
+
+            <!-- Statistics Card -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ statistics.total_seats }}</h5>
+                            <p class="card-text">Total Seats</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ statistics.available_seats }}</h5>
+                            <p class="card-text">Available Seats</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ statistics.booked_seats }}</h5>
+                            <p class="card-text">Booked Seats</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ statistics.utilization_rate }}%</h5>
+                            <p class="card-text">Utilization Rate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3" id="filterForm">
+                        <div class="col-md-3">
+                            <label for="date" class="form-label">
+                                <i class="bi bi-calendar"></i> Date
+                            </label>
+                            <input type="date" class="form-control" id="date" name="date"
+                                value="{{ selected_date|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="seat_type" class="form-label">
+                                <i class="bi bi-funnel"></i> Seat Type
+                            </label>
+                            <select class="form-select" id="seat_type" name="seat_type">
+                                <option value="">All Types</option>
+                                <option value="SILENT" {% if seat_type == 'SILENT' %}selected{% endif %}>Silent Zone
+                                </option>
+                                <option value="GROUP" {% if seat_type == 'GROUP' %}selected{% endif %}>Group Study
+                                </option>
+                                <option value="COMPUTER" {% if seat_type == 'COMPUTER' %}selected{% endif %}>Computer
+                                    Station</option>
+                                <option value="GENERAL" {% if seat_type == 'GENERAL' %}selected{% endif %}>General
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="time_slot" class="form-label">
+                                <i class="bi bi-clock"></i> Time Slot
+                            </label>
+                            <select class="form-select" id="time_slot" name="time_slot">
+                                <option value="">All Day</option>
+                                {% for slot in time_slots %}
+                                <option value="{{ slot }}" {% if time_slot == slot %}selected{% endif %}>{{ slot }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-funnel"></i> Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Active Filters Info -->
+            {% if seat_type %}
+            <div class="alert alert-info alert-dismissible fade show">
+                <i class="bi bi-filter-circle me-2"></i>
+                <strong>Showing:</strong>
+                Seat Type: <span class="badge bg-primary">{{ seat_type }}</span>
+                <a href="{% url 'library:seat_availability' %}?date={{ selected_date|date:'Y-m-d' }}"
+                    class="alert-link ms-2">Clear filter</a>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <!-- Library Hours -->
+            {% if library_hours %}
+            <div class="alert alert-info">
+                <i class="bi bi-clock me-2"></i>
+                <strong>Library Hours Today:</strong>
+                {% if library_hours.is_closed %}
+                Closed
+                {% else %}
+                {{ library_hours.opening_time|time:"H:i" }} - {{ library_hours.closing_time|time:"H:i" }}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if active_booking %}
+            <div class="alert alert-primary shadow-sm border-2 animate__animated animate__pulse">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h5 class="mb-1"><i class="bi bi-bookmark-check-fill me-2"></i>Your Current Reservation</h5>
+                        <p class="mb-0">
+                            <strong>Seat:</strong> {{ active_booking.seat.seat_number }} |
+                            <strong>Time:</strong> {{ active_booking.start_time|time:"H:i" }} - {{ active_booking.end_time|time:"H:i" }}
+                            <strong>Status:</strong>
+                            <span
+                                class="badge {% if active_booking.status == 'CHECKED_IN' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ active_booking.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        {% if active_booking.status == 'BOOKED' %}
+                        <form action="{% url 'library:cancel_booking' active_booking.booking_id %}" method="POST"
+                            class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                onclick="return confirm('Are you sure you want to cancel?')">
+                                <i class="bi bi-x-circle me-1"></i> Cancel Booking
+                            </button>
+                        </form>
+                        {% elif active_booking.status == 'CHECKED_IN' %}
+                        <a href="{% url 'library:check_out' active_booking.booking_id %}"
+                            class="btn btn-success btn-sm">
+                            <i class="bi bi-door-open me-1"></i> Finish & Check-out
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Seats Grid -->
+            <div class="row" id="seatsGrid">
+                {% for seat in seats %}
+                <div class="col-md-3 mb-3 seat-card" data-seat-number="{{ seat.seat_number }}"
+                    data-seat-type="{{ seat.seat_type }}">
+                    <div
+                        class="card h-100 {% if seat.id in booked_seat_ids or not seat.is_available %}bg-light text-muted border-secondary{% else %}border-success{% endif %}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-chair"></i> Seat {{ seat.seat_number }}
+                            </h5>
+                            <span
+                                class="badge bg-{% if seat.seat_type == 'SILENT' %}primary{% elif seat.seat_type == 'GROUP' %}success{% elif seat.seat_type == 'COMPUTER' %}warning text-dark{% else %}secondary{% endif %} mb-2">
+                                {{ seat.get_seat_type_display }}
+                            </span>
+
+                            <p class="card-text mt-2">
+                                {% if seat.id in booked_seat_ids %}
+                                <span class="text-danger">
+                                    <i class="bi bi-x-circle-fill"></i> Booked
+                                </span>
+                                {% elif not seat.is_available %}
+                                <span class="text-warning">
+                                    <i class="bi bi-dash-circle-fill"></i> In Use
+                                </span>
+                                {% else %}
+                                <span class="text-success">
+                                    <i class="bi bi-check-circle-fill"></i> Available
+                                </span>
+                                {% endif %}
+                            </p>
+
+                            {% if seat.id not in booked_seat_ids and seat.is_available %}
+                            {% if has_active_booking %}
+                            <button class="btn btn-sm btn-secondary w-100" title="You already have an active booking"
+                                disabled>
+                                <i class="bi bi-exclamation-circle"></i> Already Booked
+                            </button>
+                            {% else %}
+                            <a href="{% url 'library:book_seat' %}?seat_id={{ seat.id }}&date={{ selected_date|date:'Y-m-d' }}{% if time_slot %}&time={{ time_slot }}{% endif %}"
+                                class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-calendar-plus"></i> Book Now
+                            </a>
+                            {% endif %}
+                            {% else %}
+                            <button class="btn btn-sm btn-secondary w-100" disabled>
+                                <i class="bi bi-lock-fill"></i> Unavailable
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-warning text-center">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>No seats found</strong> matching your search criteria.
+                        <br>
+                        <a href="{% url 'library:seat_availability' %}" class="alert-link">View all seats</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-4 card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle"></i> Legend
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Seat Types:</strong></p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge bg-primary">Silent Zone</span>
+                                <span class="badge bg-success">Group Study</span>
+                                <span class="badge bg-warning text-dark">Computer Station</span>
+                                <span class="badge bg-secondary">General</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Availability Status:</strong></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-light text-success border">
+                                    <i class="bi bi-check-circle-fill"></i> Available
+                                </span>
+                                <span class="badge bg-light text-danger border">
+                                    <i class="bi bi-x-circle-fill"></i> Booked
+                                </span>
+                                <span class="badge bg-light text-warning border">
+                                    <i class="bi bi-dash-circle-fill"></i> In Use
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-submit on filter change
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterSelects = document.querySelectorAll('#seat_type, #time_slot, #date');
+        filterSelects.forEach(select => {
+            select.addEventListener('change', function () {
+                document.getElementById('filterForm').submit();
+            });
+        });
+    });
+</script>
+{% endblock %}

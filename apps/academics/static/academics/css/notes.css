@@ -1,0 +1,5 @@
+/* minor custom styling to match screenshot style */
+.card { border-radius: 8px; }
+.table > tbody > tr > td { vertical-align: middle; }
+.badge { font-weight: 600; }
+.btn-outline-primary { border-radius: 6px; }
